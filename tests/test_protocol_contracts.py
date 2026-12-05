@@ -262,12 +262,14 @@ class HandshakeContractTests(unittest.TestCase):
         errors = validate_handshake_exchange(hello, response)
         self.assertTrue(any("Torch without Relational" in error for error in errors))
         self.assertTrue(any("Intent without Personal" in error for error in errors))
+        self.assertEqual(validate_handshake_message(response), errors)
 
         response["capabilities"] = {
             "VCP-X-Torch": {"degraded": True},
             "VCP-X-Intent": {"personal_signals": False},
         }
         self.assertEqual(validate_handshake_exchange(hello, response), [])
+        self.assertEqual(validate_handshake_message(response), [])
 
 
 class AdaptationAndManifestContractTests(unittest.TestCase):

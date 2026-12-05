@@ -152,7 +152,11 @@ def valid_extension_ids(values: object) -> list[str]:
 
 
 def validate_handshake_message(message: object) -> list[str]:
-    if not isinstance(message, Mapping) or message.get("type") != "vcp-hello":
+    if not isinstance(message, Mapping):
+        return []
+    if message.get("type") == "vcp-ack":
+        return _validate_handshake_dependencies(message)
+    if message.get("type") != "vcp-hello":
         return []
     try:
         maximum = parse_minor(message.get("version"))
@@ -189,6 +193,15 @@ def validate_handshake_exchange(hello: object, response: object) -> list[str]:
     capabilities = response.get("capabilities", {})
     if isinstance(capabilities, Mapping) and not set(capabilities) <= supported:
         errors.append("capabilities contain an extension that is not supported")
+    errors.extend(_validate_handshake_dependencies(response))
+    return errors
+
+
+def _validate_handshake_dependencies(response: Mapping) -> list[str]:
+    """Check dependency signals that require no request/reply pairing."""
+    errors: list[str] = []
+    supported = set(valid_extension_ids(response.get("supported", [])))
+    capabilities = response.get("capabilities", {})
     if "VCP-X-Torch" in supported and "VCP-X-Relational" not in supported:
         torch = capabilities.get("VCP-X-Torch") if isinstance(capabilities, Mapping) else None
         if not isinstance(torch, Mapping) or torch.get("degraded") is not True:

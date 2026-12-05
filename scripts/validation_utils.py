@@ -135,6 +135,8 @@ def _open_regular_fd(
                 f"{purpose} changed since inventory: {_label(path, root)}"
             )
     flags = os.O_RDONLY
+    if hasattr(os, "O_NONBLOCK"):
+        flags |= os.O_NONBLOCK
     if hasattr(os, "O_CLOEXEC"):
         flags |= os.O_CLOEXEC
     if hasattr(os, "O_NOFOLLOW"):
@@ -447,6 +449,8 @@ def _backup_regular_file(
     source_descriptor = -1
     try:
         flags = os.O_RDONLY
+        if hasattr(os, "O_NONBLOCK"):
+            flags |= os.O_NONBLOCK
         if hasattr(os, "O_CLOEXEC"):
             flags |= os.O_CLOEXEC
         if hasattr(os, "O_NOFOLLOW"):
@@ -531,14 +535,15 @@ def atomic_write_text(path: Path, text: str) -> None:
             except OSError as exc:
                 rollback_error = exc
         temporary.unlink(missing_ok=True)
-        if backup is not None:
+        if backup is not None and rollback_error is None:
             backup.unlink(missing_ok=True)
         if descriptor >= 0:
             os.close(descriptor)
         if rollback_error is not None:
+            recovery = f"; prior output backup retained at {backup}" if backup else ""
             raise RuntimeError(
                 f"atomic write failed and prior output could not be restored: {path}: "
-                f"{rollback_error}"
+                f"{rollback_error}{recovery}"
             ) from primary
         raise
     else:

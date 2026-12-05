@@ -956,50 +956,66 @@ Empty scope = universal applicability (use with caution).
 
 ## Amendment N: Cryptographic Agility
 
+> **Draft revision (2026-12-05).** This amendment was revised by the VCP v3.2
+> candidate amendment `specs/VCP_PQ_SIGNATURE_SUITE_v3.2_DRAFT.md` (§8), which
+> defines the suites below. Changes: `rsa-sha256` moved from DEPRECATED to
+> FORBIDDEN; Ed448 is no longer presented as a quantum fallback; the
+> pre-standard `dilithium3` and `sphincs-256` became `Ed25519+ML-DSA-65` and
+> `SLH-DSA-SHA2-128s`; "orchestrators accept both" and `fallback_algorithms`
+> were withdrawn.
+
 ### Problem
 
 When Ed25519 is broken (quantum computers), no migration path.
 
 ### Solution
 
-Algorithm agility with graceful migration.
+Algorithm agility with graceful migration. Every key has exactly one algorithm,
+and a verifier selects the suite from the trusted key, never from a list of
+acceptable alternatives.
 
 ### Supported Algorithms
 
 | Algorithm | Status | Use Case |
 |-----------|--------|----------|
 | `ed25519` | Required | Current default |
-| `ed448` | Recommended | Higher security |
-| `dilithium3` | Future | Post-quantum |
-| `sphincs-256` | Future | Post-quantum (stateless) |
+| `Ed25519+ML-DSA-65` | Recommended | Post-quantum hybrid (FIPS 204); both halves must verify |
+| `SLH-DSA-SHA2-128s` | Optional | Long-lived offline roots (FIPS 205, stateless hash-based) |
+| `ed448` | Optional | Classical only; not a quantum fallback (Shor breaks it as it breaks Ed25519) |
 
-### Algorithm Negotiation
+### Algorithm Declaration
 
 ```json
 {
   "signature": {
-    "algorithm": "ed25519",
-    "fallback_algorithms": ["ed448"],
-    "migration_deadline": "2028-01-01T00:00:00Z"
+    "algorithm": "Ed25519+ML-DSA-65"
   }
 }
 ```
 
+The declared algorithm MUST equal the algorithm of the issuer's trusted key. A
+mismatch is an invalid signature. There is no `fallback_algorithms` list.
+
 ### Migration Protocol
 
-1. **Announcement**: Issuer publishes migration timeline
-2. **Dual signing**: Sign with old and new algorithm
-3. **Transition**: Orchestrators accept both
-4. **Deprecation**: Old algorithm rejected after deadline
+1. **Announcement**: Issuer publishes the hybrid key under a new key ID next to
+   its Ed25519 key, with a migration timeline
+2. **Hybrid signing**: New artifacts carry one `Ed25519+ML-DSA-65` signature;
+   both halves sign the same bytes
+3. **Transition**: Each artifact verifies against the algorithm of the key it
+   names. Artifacts already signed under the Ed25519 key ID keep verifying
+   against that key; no key accepts either algorithm
+4. **Deprecation**: Ed25519-only keys are rejected after the deadline
+   (`require_pq`)
 
 ### Orchestrator Algorithm Policy
 
 ```python
 class AlgorithmPolicy:
-    REQUIRED = {"ed25519", "ed448"}  # Must support
-    ALLOWED = {"ed25519", "ed448", "dilithium3"}  # May accept
-    DEPRECATED = {"rsa-sha256"}  # Warn but accept
-    FORBIDDEN = {"md5", "sha1"}  # Never accept
+    REQUIRED = {"ed25519", "Ed25519+ML-DSA-65"}  # Must support
+    ALLOWED = {"ed25519", "Ed25519+ML-DSA-65", "SLH-DSA-SHA2-128s", "ed448"}  # May accept, per key
+    DEPRECATED = set()  # Nothing is accepted with only a warning
+    FORBIDDEN = {"rsa-sha256", "md5", "sha1"}  # Never accept
 ```
 
 ---
@@ -1029,3 +1045,4 @@ class AlgorithmPolicy:
 |---------|------|---------|
 | 1.0.0 | 2026-01-11 | Initial specification |
 | 1.1.0 | 2026-01-11 | Security amendments (A-N) based on Junto critique |
+| 1.1.0 (draft revision) | 2026-12-05 | Amendment N revised for post-quantum suites; `rsa-sha256` forbidden; Ed448 no longer a quantum fallback (see `VCP_PQ_SIGNATURE_SUITE_v3.2_DRAFT.md`) |

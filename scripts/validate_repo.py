@@ -19,11 +19,13 @@ from urllib.parse import unquote, urlsplit
 
 import yaml
 from jsonschema.validators import validator_for
+from referencing import Registry
 from jsonschema_formats import strict_format_checker
 from protocol_contracts import validate_fixture_semantics
 from validation_utils import read_regular_bytes, read_regular_text
 
 ROOT = Path(__file__).resolve().parents[1]
+OFFLINE_SCHEMA_REGISTRY = Registry()
 SCHEMA_ROOTS = (
     ROOT / "schemas",
     ROOT / "specs" / "extensions",
@@ -462,14 +464,16 @@ def _resolve_local_schema_reference(schema: dict[str, object], reference: str) -
 
 def validate_schema_references(
     path: Path, schema: dict[str, object], problems: Problems
-) -> None:
+) -> bool:
     try:
         references = _walk_schema_references(schema)
     except ValueError as exc:
         problems.add(f"{relative(path)} cannot be traversed safely: {exc}")
-        return
+        return False
+    valid = True
     for location, reference in references:
         if not reference.startswith("#"):
+            valid = False
             problems.add(
                 f"{relative(path)} {location} uses non-local reference {reference!r}; "
                 "candidate validation must be deterministic and offline"
@@ -478,12 +482,15 @@ def validate_schema_references(
             try:
                 resolved = _resolve_local_schema_reference(schema, reference)
             except ValueError as exc:
+                valid = False
                 problems.add(f"{relative(path)} cannot resolve {reference!r}: {exc}")
                 continue
             if not resolved:
+                valid = False
                 problems.add(
                     f"{relative(path)} {location} does not resolve local reference {reference!r}"
                 )
+    return valid
 
 
 def _schema_nodes(value: object) -> list[tuple[str, dict[str, object]]]:
@@ -516,6 +523,8 @@ def validate_embedded_schema_examples(
     path: Path, schema: dict[str, object], problems: Problems
 ) -> None:
     """Validate every annotation example against the subschema that contains it."""
+    if not validate_schema_references(path, schema, problems):
+        return
     try:
         nodes = _schema_nodes(schema)
     except ValueError as exc:
@@ -535,7 +544,11 @@ def validate_embedded_schema_examples(
             if definitions_keyword in schema:
                 wrapper[definitions_keyword] = schema[definitions_keyword]
         validator_class = validator_for(wrapper)
-        validator = validator_class(wrapper, format_checker=strict_format_checker())
+        validator = validator_class(
+            wrapper,
+            format_checker=strict_format_checker(),
+            registry=OFFLINE_SCHEMA_REGISTRY,
+        )
         for index, example in enumerate(examples, 1):
             try:
                 errors = list(validator.iter_errors(example))
@@ -567,14 +580,19 @@ def validate_schemas(problems: Problems) -> dict[str, tuple[dict[str, object], o
             if loaded is not None:
                 problems.add(f"{relative(path)} must contain a JSON object")
             continue
+        if not validate_schema_references(path, loaded, problems):
+            continue
         try:
             validator_class = validator_for(loaded)
             validator_class.check_schema(loaded)
-            validator = validator_class(loaded, format_checker=strict_format_checker())
+            validator = validator_class(
+                loaded,
+                format_checker=strict_format_checker(),
+                registry=OFFLINE_SCHEMA_REGISTRY,
+            )
         except Exception as exc:  # noqa: BLE001  # validator classes expose distinct errors
             problems.add(f"{relative(path)} is not a valid declared schema: {exc}")
             continue
-        validate_schema_references(path, loaded, problems)
         schema_id = loaded.get("$id")
         if isinstance(schema_id, str):
             if schema_id in ids:
@@ -736,6 +754,13 @@ def validate_spec_json_examples(
                         f"{relative(path)}:{line} {kind} example is invalid"
                         f"{' at ' + location if location else ''}: {errors[0].message}"
                     )
+                elif kind == "handshake":
+                    for error in validate_fixture_semantics(
+                        "vcp-capability-handshake", instance
+                    ):
+                        problems.add(
+                            f"{relative(path)}:{line} handshake example is invalid: {error}"
+                        )
 
 
 def validate_status_registry(
@@ -1408,7 +1433,9 @@ def validate_repository_invariants(problems: Problems) -> None:
             validator_class = validator_for(inventory_schema)
             validator_class.check_schema(inventory_schema)
             validator = validator_class(
-                inventory_schema, format_checker=strict_format_checker()
+                inventory_schema,
+                format_checker=strict_format_checker(),
+                registry=OFFLINE_SCHEMA_REGISTRY,
             )
             for error in validator.iter_errors(inventory):
                 location = ".".join(str(part) for part in error.absolute_path) or "root"
@@ -1424,7 +1451,9 @@ def validate_repository_invariants(problems: Problems) -> None:
             validator_class = validator_for(risk_schema)
             validator_class.check_schema(risk_schema)
             validator = validator_class(
-                risk_schema, format_checker=strict_format_checker()
+                risk_schema,
+                format_checker=strict_format_checker(),
+                registry=OFFLINE_SCHEMA_REGISTRY,
             )
             for error in validator.iter_errors(risks):
                 location = ".".join(str(part) for part in error.absolute_path) or "root"
@@ -1462,7 +1491,9 @@ def validate_repository_invariants(problems: Problems) -> None:
             validator_class = validator_for(registry_schema)
             validator_class.check_schema(registry_schema)
             validator = validator_class(
-                registry_schema, format_checker=strict_format_checker()
+                registry_schema,
+                format_checker=strict_format_checker(),
+                registry=OFFLINE_SCHEMA_REGISTRY,
             )
             for error in validator.iter_errors(registry):
                 location = ".".join(str(part) for part in error.absolute_path) or "root"
@@ -1552,7 +1583,9 @@ def validate_repository_invariants(problems: Problems) -> None:
             validator_class = validator_for(authority_schema)
             validator_class.check_schema(authority_schema)
             validator = validator_class(
-                authority_schema, format_checker=strict_format_checker()
+                authority_schema,
+                format_checker=strict_format_checker(),
+                registry=OFFLINE_SCHEMA_REGISTRY,
             )
             for error in validator.iter_errors(authority):
                 location = ".".join(str(part) for part in error.absolute_path) or "root"

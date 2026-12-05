@@ -67,7 +67,8 @@ The server supports Personal and Torch but not Relational.
     },
     "VCP-X-Torch": {
       "lineage_depth": 100,
-      "gestalt_tokens": true
+      "gestalt_tokens": true,
+      "degraded": true
     }
   },
   "core_features": {
@@ -85,6 +86,7 @@ The server supports Personal and Torch but not Relational.
 - `capabilities`: Per-extension capability details; clients use this to adapt behavior
 - `core_features`: Server declares which core security features are active
 - The session now operates with VCP-X-Personal + VCP-X-Torch active
+- Torch uses degraded mode because Relational is unsupported.
 
 ---
 
@@ -200,7 +202,8 @@ The server includes VCP-Ack in its initialize response under a `vcp` key:
       "supported": ["VCP-X-Personal", "VCP-X-Torch"],
       "unsupported": [],
       "capabilities": {
-        "VCP-X-Personal": { "decay": true }
+        "VCP-X-Personal": { "decay": true },
+        "VCP-X-Torch": { "degraded": true }
       },
       "core_features": {
         "encryption": true,

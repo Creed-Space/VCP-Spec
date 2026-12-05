@@ -103,6 +103,24 @@ class RegularFilePrimitiveTests(unittest.TestCase):
         ):
             read_regular_bytes(path, max_bytes=100)
 
+    def test_fifo_replacement_before_open_is_rejected_without_blocking(self) -> None:
+        path = self.root / "race.txt"
+        path.write_text("first", encoding="utf-8")
+        real_open = os.open
+
+        def replace_before_open(source, flags, *args, **kwargs):
+            if source == path:
+                self.assertTrue(flags & os.O_NONBLOCK)
+                path.unlink()
+                os.mkfifo(path)
+            return real_open(source, flags, *args, **kwargs)
+
+        with (
+            mock.patch.object(validation_utils.os, "open", side_effect=replace_before_open),
+            self.assertRaisesRegex(ValueError, "changed to a non-regular file"),
+        ):
+            read_regular_bytes(path, max_bytes=100)
+
 
 class TreeAndAtomicWriteTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -230,6 +248,57 @@ class TreeAndAtomicWriteTests(unittest.TestCase):
         ):
             atomic_write_text(output, "new")
         self.assertFalse(output.exists())
+        self.assertEqual(list(self.root.glob(".output.txt.*.tmp")), [])
+
+    def test_atomic_write_retains_backup_when_restoration_fails(self) -> None:
+        output = self.root / "output.txt"
+        output.write_bytes(b"original")
+        output.chmod(0o600)
+        real_replace = os.replace
+
+        def fail_restore(source, destination):
+            if str(source).endswith(".bak"):
+                raise OSError("restoration failed")
+            return real_replace(source, destination)
+
+        with (
+            mock.patch.object(validation_utils.os, "replace", side_effect=fail_restore),
+            mock.patch.object(
+                validation_utils, "_fsync_directory", side_effect=OSError("sync failed")
+            ),
+            self.assertRaisesRegex(
+                RuntimeError, "prior output backup retained at"
+            ) as raised,
+        ):
+            atomic_write_text(output, "new")
+        backups = list(self.root.glob(".output.txt.*.bak"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_bytes(), b"original")
+        self.assertEqual(stat.S_IMODE(backups[0].stat().st_mode), 0o600)
+        self.assertIn(str(backups[0]), str(raised.exception))
+        self.assertEqual(str(raised.exception.__cause__), "sync failed")
+        self.assertEqual(output.read_bytes(), b"new")
+        self.assertEqual(list(self.root.glob(".output.txt.*.tmp")), [])
+
+    def test_fifo_replacement_before_backup_is_rejected_without_blocking(self) -> None:
+        output = self.root / "output.txt"
+        output.write_bytes(b"original")
+        real_open = os.open
+
+        def replace_before_open(source, flags, *args, **kwargs):
+            if source == output:
+                self.assertTrue(flags & os.O_NONBLOCK)
+                output.unlink()
+                os.mkfifo(output)
+            return real_open(source, flags, *args, **kwargs)
+
+        with (
+            mock.patch.object(validation_utils.os, "open", side_effect=replace_before_open),
+            self.assertRaisesRegex(ValueError, "output changed before backup"),
+        ):
+            atomic_write_text(output, "new")
+        self.assertTrue(stat.S_ISFIFO(output.lstat().st_mode))
+        self.assertEqual(list(self.root.glob(".output.txt.*.bak")), [])
         self.assertEqual(list(self.root.glob(".output.txt.*.tmp")), [])
 
     def test_atomic_write_rolls_back_after_post_replace_durability_failure(self) -> None:

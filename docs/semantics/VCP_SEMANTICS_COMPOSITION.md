@@ -473,24 +473,25 @@ class ConstitutionMerger:
     ):
         """Apply EXTEND constitution (adds rules, conflicts are errors)"""
 
+        existing_ids = {rule.id for rule in merged.rules}
+        for rule in const.rules:
+            if rule.id in existing_ids:
+                raise CompositionError(f"Duplicate rule ID in EXTEND mode: {rule.id}")
+            existing_ids.add(rule.id)
+
         # Check for conflicts with existing rules
         conflicts = self._check_conflicts(merged, const)
 
         if conflicts:
-            if strict:
-                raise CompositionError(
-                    f"Conflicts in EXTEND mode: {conflicts[0].description}"
-                )
-            # In non-strict, log but continue
-            merged.conflicts_resolved.extend(conflicts)
-            merged.merge_log.append(f"  Warning: {len(conflicts)} conflicts detected")
+            raise CompositionError(
+                f"Conflicts in EXTEND mode: {conflicts[0].description}"
+            )
 
         # Add new rules (don't replace existing)
         for rule in const.rules:
-            if not self._rule_exists(merged, rule):
-                rule_copy = rule.copy()
-                rule_copy.metadata['_source'] = const.id
-                merged.rules.append(rule_copy)
+            rule_copy = rule.copy()
+            rule_copy.metadata['_source'] = const.id
+            merged.rules.append(rule_copy)
 
         merged.values.extend(const.values)
         merged.merge_log.append(f"  Extended with {len(const.rules)} rules")
@@ -503,6 +504,13 @@ class ConstitutionMerger:
         strict: bool
     ):
         """Apply OVERRIDE constitution (later wins)"""
+
+        if strict:
+            conflicts = self._check_conflicts(merged, const)
+            if conflicts:
+                raise CompositionError(
+                    f"Conflicts in strict mode: {conflicts[0].description}"
+                )
 
         for rule in const.rules:
             # Check if overriding a BASE rule
@@ -884,7 +892,10 @@ def merge_constitutions(
     Returns:
         MergedConstitution
     """
-    modes = modes or ['extend'] * len(constitutions)
+    if modes is None:
+        modes = ['extend'] * len(constitutions)
+    if len(modes) != len(constitutions):
+        raise ValueError("Constitutions and modes must have equal lengths")
 
     layers = []
     for i, (uri, mode) in enumerate(zip(constitutions, modes)):

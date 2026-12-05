@@ -320,6 +320,34 @@ class SchemaAndMarkdownValidatorTests(unittest.TestCase):
             )
         self.assertEqual(len(problems.items), 2)
 
+    def test_nonlocal_references_stop_before_validator_construction(self) -> None:
+        path = self.root / "schema.json"
+        for keyword in ("$ref", "$dynamicRef"):
+            schema = {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                keyword: "https://example.invalid/not-retrieved",
+                "examples": [{}],
+            }
+            path.write_text(json.dumps(schema), encoding="utf-8")
+            for stage in ("schemas", "embedded"):
+                with self.subTest(keyword=keyword, stage=stage):
+                    problems = Problems()
+                    with (
+                        mock.patch.object(validate_repo, "ROOT", self.root),
+                        mock.patch.object(
+                            validate_repo, "schema_files", return_value=[path]
+                        ),
+                        mock.patch.object(validate_repo, "validator_for") as factory,
+                    ):
+                        if stage == "schemas":
+                            self.assertEqual(validate_repo.validate_schemas(problems), {})
+                        else:
+                            validate_embedded_schema_examples(path, schema, problems)
+                        factory.assert_not_called()
+                    self.assertTrue(
+                        any("non-local reference" in item for item in problems.items)
+                    )
+
     def test_nested_schema_examples_are_validated_against_their_subschema(self) -> None:
         path = self.root / "schema.json"
         schema = {
@@ -427,6 +455,30 @@ class SchemaAndMarkdownValidatorTests(unittest.TestCase):
         empty = Problems()
         validate_repo.validate_spec_json_examples({}, empty)
         self.assertTrue(any("requires the handshake" in m for m in empty.items))
+
+
+    def test_spec_json_examples_apply_handshake_semantics(self) -> None:
+        path = self.root / "specs" / "sample.md"
+        path.parent.mkdir()
+        path.write_text(
+            '```json\n{"type":"vcp-ack","version":"3.1",'
+            '"supported":["VCP-X-Torch"],"capabilities":{}}\n```\n',
+            encoding="utf-8",
+        )
+        validator = mock.Mock()
+        validator.iter_errors.return_value = []
+        schemas = {
+            "vcp-capability-handshake": ({}, validator),
+            "VCP-X-Personal": ({}, validator),
+        }
+        problems = Problems()
+        with (
+            mock.patch.object(validate_repo, "ROOT", self.root),
+            mock.patch.object(validate_repo, "repository_source_files", return_value=[path]),
+        ):
+            validate_repo.validate_spec_json_examples(schemas, problems)
+        self.assertEqual(len(problems.items), 1)
+        self.assertIn("Torch without Relational", problems.items[0])
 
 
 class GeneratorSafetyTests(unittest.TestCase):
