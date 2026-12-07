@@ -23,10 +23,12 @@ from protocol_contracts import (
     parse_compact_csm1,
     parse_csm1,
     parse_minor,
+    parse_uvc_token,
     valid_extension_ids,
     validate_csm1_document,
     validate_handshake_exchange,
     validate_handshake_message,
+    validate_identity_token_document,
     validate_manifest_document,
 )
 
@@ -424,6 +426,103 @@ class MessagingContractTests(unittest.TestCase):
         for document in rejected:
             with self.subTest(document_type=document["type"]):
                 self.assertTrue(list(self.validator.iter_errors(document)))
+
+
+
+class IdentityAndExtendedManifestContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.identity_validator = schema_validator("vcp-identity-token")
+        cls.manifest_validator = schema_validator("vcp-manifest-v1")
+
+    def test_uvc_identity_token_canonicalization_and_cross_fields(self) -> None:
+        parsed = parse_uvc_token("company.acme.legal.compliance@^02.00.01-RC.1:SEC")
+        self.assertEqual(
+            parsed["canonical"],
+            "company.acme.legal.compliance@^2.0.1-rc.1:SEC",
+        )
+        self.assertEqual(parsed["version"], "2.0.1-rc.1")
+        self.assertEqual(parsed["version_constraint"], "compatible")
+        self.assertEqual(parsed["path"], ["acme"])
+
+        alias_parsed = parse_uvc_token("family.safe.guide@latest")
+        self.assertEqual(alias_parsed["version"], "latest")
+        self.assertEqual(alias_parsed["version_constraint"], "alias")
+
+        approx_parsed = parse_uvc_token("family.safe.guide@~1.2.0")
+        self.assertEqual(approx_parsed["version_constraint"], "approximate")
+
+        plain_parsed = parse_uvc_token("family.safe.guide")
+        self.assertIsNone(plain_parsed["version"])
+        self.assertEqual(plain_parsed["version_constraint"], "none")
+
+        valid_doc = load_json("schemas/examples/vcp-identity-token.valid.json")
+        self.assertFalse(list(self.identity_validator.iter_errors(valid_doc)))
+        self.assertEqual(validate_identity_token_document(valid_doc), [])
+
+        for field, bad_val in (
+            ("canonical", "company.acme.legal.compliance@2.0.0"),
+            ("segments", ["company", "acme", "other", "compliance"]),
+            ("depth", 5),
+            ("domain", "org"),
+            ("approach", "other"),
+            ("role", "guide"),
+            ("path", ["other"]),
+            ("version", "1.0.0"),
+            ("version_constraint", "exact"),
+        ):
+            mutated = copy.deepcopy(valid_doc)
+            mutated[field] = bad_val
+            self.assertIn(
+                f"{field} contradicts token",
+                validate_identity_token_document(mutated),
+            )
+
+        for malformed in ("bad", "a.b", "Family.safe.guide", "family.safe.guide@1.2"):
+            with self.assertRaises(ValueError):
+                parse_uvc_token(malformed)
+
+    def test_manifest_temporal_composition_metadata_and_https_revocation(self) -> None:
+        base = load_json("schemas/examples/vcp-manifest-v1.valid.json")
+        inverted = copy.deepcopy(base)
+        inverted["timestamps"]["nbf"] = "2028-01-01T00:00:00Z"
+        inverted["timestamps"]["iat"] = "2028-01-01T00:00:00Z"
+        errors = validate_manifest_document(inverted)
+        self.assertIn("timestamps.nbf must precede timestamps.exp", errors)
+        self.assertIn("timestamps.iat exceeds timestamps.exp", errors)
+
+        comp = copy.deepcopy(base)
+        bundle_id = comp["bundle"]["id"]
+        other_id = "creed://example.org/other/policy"
+        comp["composition"]["conflicts_with"] = [bundle_id, other_id]
+        comp["composition"]["requires"] = [bundle_id, other_id]
+        comp_errors = validate_manifest_document(comp)
+        self.assertIn("bundle cannot conflict with itself", comp_errors)
+        self.assertIn("bundle cannot require itself", comp_errors)
+        self.assertIn("composition requires and conflicts_with overlap", comp_errors)
+
+        meta = copy.deepcopy(base)
+        meta["metadata"] = {
+            "csm1": "N5+F:ELEM@1.2.0",
+            "persona": "sentinel",
+            "adherence_level": 2,
+        }
+        meta_errors = validate_manifest_document(meta)
+        self.assertIn("metadata.persona contradicts metadata.csm1", meta_errors)
+        self.assertIn(
+            "metadata.adherence_level contradicts metadata.csm1",
+            meta_errors,
+        )
+
+        plain_scheme = "ht" + "tp://revocation.creed.test/ocsp"
+        tls_scheme = "ht" + "tps://revocation.creed.test/ocsp"
+        insecure_rev = copy.deepcopy(base)
+        insecure_rev["revocation"] = {"check_uri": plain_scheme}
+        self.assertTrue(list(self.manifest_validator.iter_errors(insecure_rev)))
+
+        secure_rev = copy.deepcopy(base)
+        secure_rev["revocation"] = {"check_uri": tls_scheme}
+        self.assertFalse(list(self.manifest_validator.iter_errors(secure_rev)))
 
 
 if __name__ == "__main__":

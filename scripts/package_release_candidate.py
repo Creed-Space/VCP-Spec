@@ -33,6 +33,7 @@ MAX_CANDIDATE_BYTES = 1024 * 1024 * 1024
 INCLUDE_ROOTS = (
     "docs",
     "governance",
+    "registries",
     "schemas",
     "specs",
     "status",
@@ -53,6 +54,7 @@ INCLUDE_FILES = (
     "DEPENDENCY_POLICY.md",
     "RELEASE_CHECKLIST.md",
     "REPOSITORY_CONTROLS.md",
+    "ROADMAP.md",
     "LICENSE",
 )
 

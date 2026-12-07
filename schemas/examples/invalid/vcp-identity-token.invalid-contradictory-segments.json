@@ -1,0 +1,16 @@
+{
+  "token": "family.safe.guide@1.2.0",
+  "canonical": "family.safe.guide@1.2.0",
+  "segments": [
+    "family",
+    "safe",
+    "other"
+  ],
+  "depth": 3,
+  "domain": "family",
+  "approach": "safe",
+  "role": "other",
+  "path": [],
+  "version": "1.2.0",
+  "version_constraint": "exact"
+}

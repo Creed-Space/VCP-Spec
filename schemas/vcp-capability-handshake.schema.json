@@ -228,7 +228,10 @@
           "code": {
             "const": "VERSION_UNSUPPORTED"
           }
-        }
+        },
+        "required": [
+          "code"
+        ]
       },
       "then": {
         "properties": {

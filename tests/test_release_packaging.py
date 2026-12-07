@@ -326,5 +326,20 @@ class ReleasePackagingTests(unittest.TestCase):
         self.assertEqual(list(self.root.glob(".published-candidate.*.tmp")), [])
 
 
+    def test_live_repository_selection_includes_registries_and_roadmap(self) -> None:
+        selected = {
+            path.relative_to(package_release_candidate.ROOT).as_posix()
+            for path in selected_paths()
+        }
+        for required in (
+            "ROADMAP.md",
+            "registries/verification-status-codes.json",
+            "registries/errata.json",
+            "registries/provisional-identifiers.json",
+            "registries/candidate-requirements.json",
+        ):
+            self.assertIn(required, selected)
+
+
 if __name__ == "__main__":
     unittest.main()

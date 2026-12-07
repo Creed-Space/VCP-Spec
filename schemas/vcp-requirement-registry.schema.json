@@ -4,22 +4,49 @@
   "title": "VCP candidate requirement registry",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "generated_by", "as_of", "claim_boundary", "sources", "requirements", "coverage"],
+  "required": [
+    "schema",
+    "generated_by",
+    "as_of",
+    "claim_boundary",
+    "sources",
+    "requirements",
+    "coverage"
+  ],
   "properties": {
-    "schema": { "const": "vcp-requirement-registry/1" },
-    "generated_by": { "const": "scripts/generate_requirement_registry.py" },
-    "as_of": { "type": "string", "format": "date" },
-    "claim_boundary": { "type": "string", "minLength": 1 },
+    "schema": {
+      "const": "vcp-requirement-registry/1"
+    },
+    "generated_by": {
+      "const": "scripts/generate_requirement_registry.py"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "claim_boundary": {
+      "type": "string",
+      "minLength": 1
+    },
     "sources": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["path", "sha256"],
+        "required": [
+          "path",
+          "sha256"
+        ],
         "properties": {
-          "path": { "type": "string", "minLength": 1 },
-          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
         }
       }
     },
@@ -28,24 +55,98 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "area", "actor", "testability", "preconditions", "requirement_text", "failure_semantics", "source", "evidence"],
+        "required": [
+          "id",
+          "title",
+          "area",
+          "actor",
+          "testability",
+          "preconditions",
+          "requirement_text",
+          "failure_semantics",
+          "source",
+          "evidence"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^VCP-(?:OP|ARP)-[A-Z]{3}-[0-9]{3}$" },
-          "title": { "type": "string", "minLength": 1 },
-          "area": { "enum": ["negotiation", "revocation", "scope", "state-machine", "registry", "status", "result", "situation", "evidence", "normative-context", "capability", "affordance", "run", "proof", "action", "control", "event", "accretion", "resource", "security"] },
-          "actor": { "type": "string", "minLength": 1 },
-          "testability": { "enum": ["machine", "human", "mixed", "not-yet-mapped"] },
-          "preconditions": { "type": "array", "items": { "type": "string" } },
-          "requirement_text": { "type": "string", "minLength": 1 },
-          "failure_semantics": { "type": "string", "minLength": 1 },
+          "id": {
+            "type": "string",
+            "pattern": "^VCP-(?:OP|ARP)-[A-Z]{3}-[0-9]{3}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "area": {
+            "enum": [
+              "negotiation",
+              "revocation",
+              "scope",
+              "state-machine",
+              "registry",
+              "status",
+              "result",
+              "situation",
+              "evidence",
+              "normative-context",
+              "capability",
+              "affordance",
+              "run",
+              "proof",
+              "action",
+              "control",
+              "event",
+              "accretion",
+              "resource",
+              "security"
+            ]
+          },
+          "actor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "testability": {
+            "enum": [
+              "machine",
+              "human",
+              "mixed",
+              "not-yet-mapped"
+            ]
+          },
+          "preconditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requirement_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "failure_semantics": {
+            "type": "string",
+            "minLength": 1
+          },
           "source": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["path", "line", "anchor"],
+            "required": [
+              "path",
+              "line",
+              "anchor"
+            ],
             "properties": {
-              "path": { "type": "string", "minLength": 1 },
-              "line": { "type": "integer", "minimum": 1 },
-              "anchor": { "type": "string", "minLength": 1 }
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "anchor": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           },
           "evidence": {
@@ -53,11 +154,30 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["kind", "reference", "status"],
+              "required": [
+                "kind",
+                "reference",
+                "status"
+              ],
               "properties": {
-                "kind": { "enum": ["positive", "negative", "unsupported", "human-review"] },
-                "reference": { "type": "string", "minLength": 1 },
-                "status": { "enum": ["mapped", "open"] }
+                "kind": {
+                  "enum": [
+                    "positive",
+                    "negative",
+                    "unsupported",
+                    "human-review"
+                  ]
+                },
+                "reference": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "enum": [
+                    "mapped",
+                    "open"
+                  ]
+                }
               }
             }
           }
@@ -67,25 +187,57 @@
     "coverage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["identified_requirement_count", "mapped_evidence_count", "legacy_normative_statements_without_stable_id"],
+      "required": [
+        "identified_requirement_count",
+        "mapped_evidence_count",
+        "legacy_normative_statements_without_stable_id"
+      ],
       "properties": {
-        "identified_requirement_count": { "type": "integer", "minimum": 0 },
-        "mapped_evidence_count": { "type": "integer", "minimum": 0 },
+        "identified_requirement_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mapped_evidence_count": {
+          "type": "integer",
+          "minimum": 0
+        },
         "legacy_normative_statements_without_stable_id": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["path", "line", "keywords", "line_sha256"],
+            "required": [
+              "path",
+              "line",
+              "keywords",
+              "line_sha256"
+            ],
             "properties": {
-              "path": { "type": "string", "minLength": 1 },
-              "line": { "type": "integer", "minimum": 1 },
-              "keywords": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
-              "line_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "keywords": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "line_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
             }
           }
         }
       }
     }
-  }
+  },
+  "description": "Schema for registries/candidate-requirements.json mapping candidate requirement IDs and legacy gaps."
 }

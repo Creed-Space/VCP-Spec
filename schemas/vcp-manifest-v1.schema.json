@@ -21,38 +21,54 @@
     },
     "bundle": {
       "type": "object",
-      "required": ["id", "version", "content_hash"],
+      "required": [
+        "id",
+        "version",
+        "content_hash"
+      ],
       "properties": {
         "id": {
           "type": "string",
           "pattern": "^creed://[a-z0-9.-]+/[a-zA-Z0-9._/-]+$",
           "maxLength": 2048,
           "description": "Bundle URI (creed://issuer/path)",
-          "examples": ["creed://creed.space/family.safe.guide"]
+          "examples": [
+            "creed://creed.space/family.safe.guide"
+          ]
         },
         "version": {
           "type": "string",
           "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[a-zA-Z0-9.-]+)?(\\+[a-zA-Z0-9.-]+)?$",
           "maxLength": 128,
           "description": "Semantic version",
-          "examples": ["1.2.0", "2.0.0-beta.1"]
+          "examples": [
+            "1.2.0",
+            "2.0.0-beta.1"
+          ]
         },
         "content_hash": {
           "type": "string",
           "pattern": "^sha256:[a-f0-9]{64}$",
           "description": "SHA-256 hash of canonical content",
-          "examples": ["sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069"]
+          "examples": [
+            "sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069"
+          ]
         },
         "content_encoding": {
           "type": "string",
           "default": "utf-8",
-          "enum": ["utf-8"],
+          "enum": [
+            "utf-8"
+          ],
           "description": "Character encoding"
         },
         "content_format": {
           "type": "string",
           "default": "text/markdown",
-          "enum": ["text/plain", "text/markdown"],
+          "enum": [
+            "text/plain",
+            "text/markdown"
+          ],
           "description": "Content MIME type"
         }
       },
@@ -60,7 +76,11 @@
     },
     "issuer": {
       "type": "object",
-      "required": ["id", "public_key", "key_id"],
+      "required": [
+        "id",
+        "public_key",
+        "key_id"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -68,16 +88,24 @@
           "minLength": 1,
           "maxLength": 253,
           "description": "Issuer identifier (domain-style)",
-          "examples": ["creed.space"]
+          "examples": [
+            "creed.space"
+          ]
         },
         "public_key": {
           "type": "string",
           "oneOf": [
-            { "pattern": "^ed25519:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$" },
-            { "pattern": "^ed448:[A-Za-z0-9+/]{76}$" }
+            {
+              "pattern": "^ed25519:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
+            },
+            {
+              "pattern": "^ed448:[A-Za-z0-9+/]{76}$"
+            }
           ],
           "description": "Canonical base64 Ed25519 or Ed448 public key",
-          "examples": ["ed25519:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="]
+          "examples": [
+            "ed25519:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+          ]
         },
         "key_id": {
           "type": "string",
@@ -85,14 +113,21 @@
           "minLength": 1,
           "maxLength": 128,
           "description": "Key identifier for rotation",
-          "examples": ["creed-space-2026"]
+          "examples": [
+            "creed-space-2026"
+          ]
         }
       },
       "additionalProperties": false
     },
     "timestamps": {
       "type": "object",
-      "required": ["iat", "nbf", "exp", "jti"],
+      "required": [
+        "iat",
+        "nbf",
+        "exp",
+        "jti"
+      ],
       "properties": {
         "iat": {
           "type": "string",
@@ -124,7 +159,10 @@
     },
     "budget": {
       "type": "object",
-      "required": ["token_count", "tokenizer"],
+      "required": [
+        "token_count",
+        "tokenizer"
+      ],
       "properties": {
         "token_count": {
           "type": "integer",
@@ -134,7 +172,12 @@
         },
         "tokenizer": {
           "type": "string",
-          "enum": ["cl100k_base", "p50k_base", "r50k_base", "gpt2"],
+          "enum": [
+            "cl100k_base",
+            "p50k_base",
+            "r50k_base",
+            "gpt2"
+          ],
           "description": "Tokenizer used for counting"
         },
         "max_context_share": {
@@ -160,7 +203,12 @@
             "maxLength": 64
           },
           "description": "Allowed model families (glob patterns)",
-          "examples": [["gpt-*", "claude-*"]]
+          "examples": [
+            [
+              "gpt-*",
+              "claude-*"
+            ]
+          ]
         },
         "purposes": {
           "type": "array",
@@ -172,7 +220,12 @@
             "maxLength": 64
           },
           "description": "Allowed purposes",
-          "examples": [["general-assistant", "coding-assistant"]]
+          "examples": [
+            [
+              "general-assistant",
+              "coding-assistant"
+            ]
+          ]
         },
         "environments": {
           "type": "array",
@@ -180,7 +233,12 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["production", "staging", "development", "testing"]
+            "enum": [
+              "production",
+              "staging",
+              "development",
+              "testing"
+            ]
           },
           "description": "Allowed environments"
         },
@@ -190,7 +248,12 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["enterprise", "consumer", "developer", "internal"]
+            "enum": [
+              "enterprise",
+              "consumer",
+              "developer",
+              "internal"
+            ]
           },
           "description": "Allowed audiences"
         },
@@ -204,7 +267,13 @@
             "maxLength": 4
           },
           "description": "Allowed region or market codes",
-          "examples": [["US", "EU", "APAC"]]
+          "examples": [
+            [
+              "US",
+              "EU",
+              "APAC"
+            ]
+          ]
         }
       },
       "additionalProperties": false
@@ -221,7 +290,12 @@
         },
         "mode": {
           "type": "string",
-          "enum": ["base", "extend", "override", "strict"],
+          "enum": [
+            "base",
+            "extend",
+            "override",
+            "strict"
+          ],
           "default": "extend",
           "description": "Composition mode"
         },
@@ -259,24 +333,35 @@
           "type": "string",
           "format": "uri",
           "maxLength": 2048,
-          "description": "Real-time revocation check endpoint"
+          "description": "Real-time revocation check endpoint",
+          "pattern": "^https://[^\\s\\u0000-\\u001F\\u007F]+$"
         },
         "crl_uri": {
           "type": "string",
           "format": "uri",
           "maxLength": 2048,
-          "description": "Certificate revocation list URI"
+          "description": "Certificate revocation list URI",
+          "pattern": "^https://[^\\s\\u0000-\\u001F\\u007F]+$"
         },
         "stapled_proof": {
           "oneOf": [
-            { "type": "null" },
+            {
+              "type": "null"
+            },
             {
               "type": "object",
-              "required": ["type", "response", "valid_until"],
+              "required": [
+                "type",
+                "response",
+                "valid_until"
+              ],
               "properties": {
                 "type": {
                   "type": "string",
-                  "enum": ["ocsp-response", "signed-timestamp"]
+                  "enum": [
+                    "ocsp-response",
+                    "signed-timestamp"
+                  ]
                 },
                 "response": {
                   "type": "string",
@@ -301,7 +386,13 @@
     },
     "safety_attestation": {
       "type": "object",
-      "required": ["auditor", "auditor_key_id", "reviewed_at", "attestation_type", "signature"],
+      "required": [
+        "auditor",
+        "auditor_key_id",
+        "reviewed_at",
+        "attestation_type",
+        "signature"
+      ],
       "properties": {
         "auditor": {
           "type": "string",
@@ -309,7 +400,9 @@
           "minLength": 1,
           "maxLength": 253,
           "description": "Safety auditor identifier",
-          "examples": ["safety-review.creed.space"]
+          "examples": [
+            "safety-review.creed.space"
+          ]
         },
         "auditor_key_id": {
           "type": "string",
@@ -317,7 +410,9 @@
           "minLength": 1,
           "maxLength": 128,
           "description": "Auditor key identifier",
-          "examples": ["safety-2026"]
+          "examples": [
+            "safety-2026"
+          ]
         },
         "reviewed_at": {
           "type": "string",
@@ -369,7 +464,15 @@
         },
         "persona": {
           "type": "string",
-          "enum": ["nanny", "sentinel", "godparent", "ambassador", "muse", "mediator", "custom"],
+          "enum": [
+            "nanny",
+            "sentinel",
+            "godparent",
+            "ambassador",
+            "muse",
+            "mediator",
+            "custom"
+          ],
           "description": "Creed Space persona"
         },
         "adherence_level": {
@@ -383,7 +486,9 @@
           "pattern": "^(?![^:@]*(?:\\+F[^:@]*\\+A|\\+A[^:@]*\\+F|\\+V[^:@]*\\+A|\\+A[^:@]*\\+V|\\+H[^:@]*\\+A|\\+A[^:@]*\\+H))(?![^:@]*\\+([FWPETOVAHSR])(?:\\+[FWPETOVAHSR])*\\+\\1(?=\\+|[:@]|$))(?:C[0-5](?:\\+[FWPETOVAHSR])*:[A-Z]{1,8}|[NZGAMD][0-5](?:\\+[FWPETOVAHSR])*(?::[A-Z]{1,8})?)(?:@(?:(?:0|[1-9][0-9]{0,2})\\.(?:0|[1-9][0-9]{0,2})\\.(?:0|[1-9][0-9]{0,2})|latest|canary))?$",
           "maxLength": 45,
           "description": "CSM-1 code (NANO or MICRO tier)",
-          "examples": ["N5+F:ELEM@1.2.0"]
+          "examples": [
+            "N5+F:ELEM@1.2.0"
+          ]
         }
       },
       "additionalProperties": true,
@@ -391,11 +496,18 @@
     },
     "signature": {
       "type": "object",
-      "required": ["algorithm", "signed_fields"],
+      "required": [
+        "algorithm",
+        "signed_fields"
+      ],
       "properties": {
         "algorithm": {
           "type": "string",
-          "enum": ["ed25519", "ed448", "ed25519-multisig"],
+          "enum": [
+            "ed25519",
+            "ed448",
+            "ed25519-multisig"
+          ],
           "description": "Signature algorithm"
         },
         "value": {
@@ -424,12 +536,36 @@
           "maxItems": 10,
           "uniqueItems": true,
           "allOf": [
-            { "contains": { "const": "vcp_version" } },
-            { "contains": { "const": "bundle" } },
-            { "contains": { "const": "issuer" } },
-            { "contains": { "const": "timestamps" } },
-            { "contains": { "const": "budget" } },
-            { "contains": { "const": "safety_attestation" } }
+            {
+              "contains": {
+                "const": "vcp_version"
+              }
+            },
+            {
+              "contains": {
+                "const": "bundle"
+              }
+            },
+            {
+              "contains": {
+                "const": "issuer"
+              }
+            },
+            {
+              "contains": {
+                "const": "timestamps"
+              }
+            },
+            {
+              "contains": {
+                "const": "budget"
+              }
+            },
+            {
+              "contains": {
+                "const": "safety_attestation"
+              }
+            }
           ],
           "description": "Fields included in signature"
         },
@@ -446,7 +582,10 @@
           "uniqueItems": true,
           "items": {
             "type": "object",
-            "required": ["id", "signature"],
+            "required": [
+              "id",
+              "signature"
+            ],
             "properties": {
               "id": {
                 "type": "string",
@@ -466,29 +605,60 @@
       "allOf": [
         {
           "if": {
-            "properties": { "algorithm": { "const": "ed25519-multisig" } },
-            "required": ["algorithm"]
+            "properties": {
+              "algorithm": {
+                "const": "ed25519-multisig"
+              }
+            },
+            "required": [
+              "algorithm"
+            ]
           },
           "then": {
-            "properties": { "threshold": {}, "signers": {}, "value": {} },
-            "required": ["threshold", "signers"],
+            "properties": {
+              "threshold": {},
+              "signers": {},
+              "value": {}
+            },
+            "required": [
+              "threshold",
+              "signers"
+            ],
             "not": {
-              "properties": { "value": {} },
-              "required": ["value"]
+              "properties": {
+                "value": {}
+              },
+              "required": [
+                "value"
+              ]
             }
           },
           "else": {
-            "properties": { "value": {}, "threshold": {}, "signers": {} },
-            "required": ["value"],
+            "properties": {
+              "value": {},
+              "threshold": {},
+              "signers": {}
+            },
+            "required": [
+              "value"
+            ],
             "not": {
               "anyOf": [
                 {
-                  "properties": { "threshold": {} },
-                  "required": ["threshold"]
+                  "properties": {
+                    "threshold": {}
+                  },
+                  "required": [
+                    "threshold"
+                  ]
                 },
                 {
-                  "properties": { "signers": {} },
-                  "required": ["signers"]
+                  "properties": {
+                    "signers": {}
+                  },
+                  "required": [
+                    "signers"
+                  ]
                 }
               ]
             }
@@ -496,8 +666,14 @@
         },
         {
           "if": {
-            "properties": { "algorithm": { "const": "ed448" } },
-            "required": ["algorithm"]
+            "properties": {
+              "algorithm": {
+                "const": "ed448"
+              }
+            },
+            "required": [
+              "algorithm"
+            ]
           },
           "then": {
             "properties": {
@@ -526,11 +702,19 @@
         "properties": {
           "signature": {
             "type": "object",
-            "properties": { "algorithm": { "const": "ed448" } },
-            "required": ["algorithm"]
+            "properties": {
+              "algorithm": {
+                "const": "ed448"
+              }
+            },
+            "required": [
+              "algorithm"
+            ]
           }
         },
-        "required": ["signature"]
+        "required": [
+          "signature"
+        ]
       },
       "then": {
         "properties": {

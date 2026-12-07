@@ -21,7 +21,12 @@
     },
     "type": {
       "type": "string",
-      "enum": ["context_share", "constitution_announce", "constraint_propagate", "escalation"],
+      "enum": [
+        "context_share",
+        "constitution_announce",
+        "constraint_propagate",
+        "escalation"
+      ],
       "description": "Message type"
     },
     "message_id": {
@@ -63,54 +68,91 @@
   },
   "additionalProperties": false,
   "maxProperties": 8,
-
   "allOf": [
     {
       "if": {
-        "properties": { "type": { "const": "context_share" } }
+        "properties": {
+          "type": {
+            "const": "context_share"
+          }
+        },
+        "required": [
+          "type"
+        ]
       },
       "then": {
         "properties": {
-          "payload": { "$ref": "#/$defs/context_share_payload" }
+          "payload": {
+            "$ref": "#/$defs/context_share_payload"
+          }
         }
       }
     },
     {
       "if": {
-        "properties": { "type": { "const": "constitution_announce" } }
+        "properties": {
+          "type": {
+            "const": "constitution_announce"
+          }
+        },
+        "required": [
+          "type"
+        ]
       },
       "then": {
         "properties": {
-          "payload": { "$ref": "#/$defs/constitution_announce_payload" }
+          "payload": {
+            "$ref": "#/$defs/constitution_announce_payload"
+          }
         }
       }
     },
     {
       "if": {
-        "properties": { "type": { "const": "constraint_propagate" } }
+        "properties": {
+          "type": {
+            "const": "constraint_propagate"
+          }
+        },
+        "required": [
+          "type"
+        ]
       },
       "then": {
         "properties": {
-          "payload": { "$ref": "#/$defs/constraint_propagate_payload" }
+          "payload": {
+            "$ref": "#/$defs/constraint_propagate_payload"
+          }
         }
       }
     },
     {
       "if": {
-        "properties": { "type": { "const": "escalation" } }
+        "properties": {
+          "type": {
+            "const": "escalation"
+          }
+        },
+        "required": [
+          "type"
+        ]
       },
       "then": {
         "properties": {
-          "payload": { "$ref": "#/$defs/escalation_payload" }
+          "payload": {
+            "$ref": "#/$defs/escalation_payload"
+          }
         }
       }
     }
   ],
-
   "$defs": {
     "context_share_payload": {
       "type": "object",
-      "required": ["context", "constitution_ref"],
+      "required": [
+        "context",
+        "constitution_ref"
+      ],
       "properties": {
         "context": {
           "type": "string",
@@ -128,7 +170,9 @@
           "pattern": "^creed://[a-z0-9.-]+/[a-zA-Z0-9._/@-]+$",
           "maxLength": 2048,
           "description": "Active constitution URI (creed:// scheme)",
-          "examples": ["creed://creed.space/family.safe.guide@1.2.0"]
+          "examples": [
+            "creed://creed.space/family.safe.guide@1.2.0"
+          ]
         },
         "personal_state": {
           "$ref": "#/$defs/r_line_state",
@@ -137,7 +181,6 @@
       },
       "additionalProperties": false
     },
-
     "r_line_state": {
       "type": "object",
       "maxProperties": 5,
@@ -150,7 +193,10 @@
         },
         "emotional": {
           "type": "object",
-          "required": ["valence", "arousal"],
+          "required": [
+            "valence",
+            "arousal"
+          ],
           "properties": {
             "valence": {
               "type": "number",
@@ -200,23 +246,29 @@
       },
       "additionalProperties": false
     },
-
     "constitution_announce_payload": {
       "type": "object",
-      "required": ["constitution_ref", "manifest_hash"],
+      "required": [
+        "constitution_ref",
+        "manifest_hash"
+      ],
       "properties": {
         "constitution_ref": {
           "type": "string",
           "pattern": "^creed://[a-z0-9.-]+/[a-zA-Z0-9._/@-]+$",
           "maxLength": 2048,
           "description": "Constitution URI (creed:// scheme)",
-          "examples": ["creed://creed.space/enterprise.compliance@2.0.1"]
+          "examples": [
+            "creed://creed.space/enterprise.compliance@2.0.1"
+          ]
         },
         "manifest_hash": {
           "type": "string",
           "pattern": "^sha256:[a-f0-9]{64}$",
           "description": "SHA-256 hash of the constitution manifest",
-          "examples": ["sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069"]
+          "examples": [
+            "sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069"
+          ]
         },
         "scope": {
           "$ref": "#/$defs/scope_object",
@@ -225,7 +277,6 @@
       },
       "additionalProperties": false
     },
-
     "scope_object": {
       "type": "object",
       "maxProperties": 3,
@@ -240,7 +291,12 @@
             "maxLength": 256
           },
           "description": "Allowed model families (glob patterns)",
-          "examples": [["gpt-*", "claude-*"]]
+          "examples": [
+            [
+              "gpt-*",
+              "claude-*"
+            ]
+          ]
         },
         "purposes": {
           "type": "array",
@@ -252,7 +308,12 @@
             "maxLength": 256
           },
           "description": "Allowed purposes",
-          "examples": [["general-assistant", "coding-assistant"]]
+          "examples": [
+            [
+              "general-assistant",
+              "coding-assistant"
+            ]
+          ]
         },
         "environments": {
           "type": "array",
@@ -260,17 +321,24 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["production", "staging", "development", "testing"]
+            "enum": [
+              "production",
+              "staging",
+              "development",
+              "testing"
+            ]
           },
           "description": "Allowed environments"
         }
       },
       "additionalProperties": false
     },
-
     "constraint_propagate_payload": {
       "type": "object",
-      "required": ["constraints", "propagation_mode"],
+      "required": [
+        "constraints",
+        "propagation_mode"
+      ],
       "properties": {
         "constraints": {
           "type": "array",
@@ -283,23 +351,34 @@
         },
         "propagation_mode": {
           "type": "string",
-          "enum": ["merge", "override"],
+          "enum": [
+            "merge",
+            "override"
+          ],
           "description": "How the receiver must apply constraints"
         }
       },
       "additionalProperties": false
     },
-
     "constraint_object": {
       "type": "object",
-      "required": ["type", "value", "source_constitution_ref"],
+      "required": [
+        "type",
+        "value",
+        "source_constitution_ref"
+      ],
       "properties": {
         "type": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "description": "Constraint type identifier (e.g. 'topic_block', 'token_limit', 'audience_restrict', 'safety_floor')",
-          "examples": ["topic_block", "token_limit", "audience_restrict", "safety_floor"]
+          "examples": [
+            "topic_block",
+            "token_limit",
+            "audience_restrict",
+            "safety_floor"
+          ]
         },
         "value": {
           "description": "Constraint value (type depends on constraint type)"
@@ -313,14 +392,23 @@
       },
       "additionalProperties": false
     },
-
     "escalation_payload": {
       "type": "object",
-      "required": ["severity", "reason", "context", "requires_ack"],
+      "required": [
+        "severity",
+        "reason",
+        "context",
+        "requires_ack"
+      ],
       "properties": {
         "severity": {
           "type": "string",
-          "enum": ["info", "warning", "critical", "emergency"],
+          "enum": [
+            "info",
+            "warning",
+            "critical",
+            "emergency"
+          ],
           "description": "Escalation severity level"
         },
         "reason": {
@@ -353,16 +441,29 @@
       "allOf": [
         {
           "if": {
-            "properties": { "severity": { "enum": ["critical", "emergency"] } }
+            "properties": {
+              "severity": {
+                "enum": [
+                  "critical",
+                  "emergency"
+                ]
+              }
+            },
+            "required": [
+              "severity"
+            ]
           },
           "then": {
-            "properties": { "requires_ack": { "const": true } }
+            "properties": {
+              "requires_ack": {
+                "const": true
+              }
+            }
           }
         }
       ]
     }
   },
-
   "examples": [
     {
       "vcp_message": "1.2",
@@ -376,7 +477,10 @@
         "constitution_ref": "creed://creed.space/family.safe.guide@1.2.0",
         "personal_state": {
           "cognitive": 6,
-          "emotional": { "valence": 7, "arousal": 4 },
+          "emotional": {
+            "valence": 7,
+            "arousal": 4
+          },
           "energy": 7,
           "urgency": 3
         }
@@ -393,9 +497,16 @@
         "constitution_ref": "creed://creed.space/enterprise.compliance@2.0.1",
         "manifest_hash": "sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
         "scope": {
-          "model_families": ["claude-*", "gpt-*"],
-          "purposes": ["general-assistant"],
-          "environments": ["production"]
+          "model_families": [
+            "claude-*",
+            "gpt-*"
+          ],
+          "purposes": [
+            "general-assistant"
+          ],
+          "environments": [
+            "production"
+          ]
         }
       }
     },
@@ -410,7 +521,10 @@
         "constraints": [
           {
             "type": "topic_block",
-            "value": ["weapons", "illegal_substances"],
+            "value": [
+              "weapons",
+              "illegal_substances"
+            ],
             "source_constitution_ref": "creed://creed.space/family.safe.guide@1.2.0"
           },
           {

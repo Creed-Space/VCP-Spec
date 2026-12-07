@@ -4,11 +4,27 @@
   "title": "VCP verification status-code registry",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "status", "authority", "codes"],
+  "required": [
+    "schema",
+    "status",
+    "authority",
+    "codes"
+  ],
   "properties": {
-    "schema": { "const": "vcp-verification-status-registry/1" },
-    "status": { "enum": ["candidate", "normative", "deprecated"] },
-    "authority": { "type": "string", "minLength": 1 },
+    "schema": {
+      "const": "vcp-verification-status-registry/1"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "normative",
+        "deprecated"
+      ]
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 1
+    },
     "codes": {
       "type": "array",
       "minItems": 1,
@@ -24,16 +40,38 @@
           "meaning"
         ],
         "properties": {
-          "code": { "type": "integer", "minimum": 0, "maximum": 255 },
-          "symbol": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
-          "wire_label": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-          "category": {
-            "enum": ["success", "security", "temporal", "transient", "configuration"]
+          "code": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
           },
-          "retryable": { "type": "boolean" },
-          "meaning": { "type": "string", "minLength": 1 }
+          "symbol": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "wire_label": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "category": {
+            "enum": [
+              "success",
+              "security",
+              "temporal",
+              "transient",
+              "configuration"
+            ]
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     }
-  }
+  },
+  "description": "Schema for registries/verification-status-codes.json defining verifier status codes and wire labels."
 }

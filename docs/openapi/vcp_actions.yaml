@@ -125,16 +125,15 @@ paths:
         - G: Godparent (ethical guidance)
         - A: Ambassador (professional conduct)
         - M: Muse (creativity)
-        - R: Anchor (factual accuracy)
-        - H: Hotrod (minimal constraints)
-        - C: Custom
+        - D: Mediator (balanced facilitation)
+        - C: Custom (requires `:NAMESPACE`)
 
-        Scopes: F(amily), W(ork), E(ducation), H(ealth), I(finance), L(egal), P(rivacy), S(afety), A(ccessibility), V(environment), G(eneral)
+        Scopes: F(amily), W(ork), P(rivacy), E(ducation), T(ruth), O(penness), V(iolence-free), A(dult), H(ealthcare), S(ecurity), R(egulatory)
 
         Examples:
         - `N5+F+E` - Nanny, level 5, Family+Education
         - `Z3+P` - Sentinel, level 3, Privacy
-        - `G4:ELEM` - Godparent, level 4, ELEM namespace
+        - `G4+E:ELEM` - Godparent, level 4, Education scope in ELEM namespace
       tags:
         - vcp
       security:
@@ -213,12 +212,12 @@ paths:
         - time: Time of day
         - space: Physical location type
         - company: Who is present
-        - culture: Cultural context
+        - culture: Communication style context
         - occasion: Event type
-        - state: Mental/emotional state
         - environment: Physical environment
         - agency: Authority/autonomy level
         - constraints: Active constraints
+        - system_context: Runtime health and posture
       tags:
         - vcp
       security:
@@ -251,10 +250,6 @@ paths:
                   type: string
                   enum: [normal, celebration, mourning, emergency]
                   description: Current occasion
-                state:
-                  type: string
-                  enum: [happy, anxious, tired, contemplative, frustrated]
-                  description: Mental state
                 environment:
                   type: string
                   description: Physical environment
@@ -267,6 +262,10 @@ paths:
                   items:
                     type: string
                   description: Active constraints
+                system_context:
+                  type: string
+                  enum: [healthy, degraded, critical, locked, experimental]
+                  description: System operational context
       responses:
         '200':
           description: Encoded context
@@ -301,7 +300,7 @@ paths:
     get:
       operationId: listPersonas
       summary: List available CSM-1 personas
-      description: Returns all 8 archetypal personas with their codes and descriptions.
+      description: Returns all 7 canonical CSM-1 personas with their codes and descriptions.
       tags:
         - vcp
       security:
