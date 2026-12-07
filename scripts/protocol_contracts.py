@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 
+from jsonschema_formats import parse_rfc3339_date_time
+
 PERSONA_NAMES = {
     "N": "nanny",
     "Z": "sentinel",
@@ -204,22 +206,153 @@ def validate_handshake_exchange(hello: object, response: object) -> list[str]:
     return errors
 
 
+UVC_IDENTITY_RE = re.compile(
+    r"^(?P<path>[a-z][a-z0-9-]{0,31}(?:\.[a-z][a-z0-9-]{0,31}){2,9})"
+    r"(?:@(?P<version_spec>(?P<prefix>[\^~])?"
+    r"(?P<semver>[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}(?:-[a-zA-Z0-9.-]+)?)"
+    r"|(?P<alias>latest|canary)))?"
+    r"(?::(?P<namespace>[A-Z][A-Z0-9]{0,31}))?$"
+)
+
+
+def parse_uvc_token(token: str) -> dict[str, object]:
+    """Parse a VCP/I UVC token and compute its canonical components."""
+    if not isinstance(token, str) or not 5 <= len(token) <= 256:
+        raise ValueError("UVC token must contain 5 to 256 characters")
+    match = UVC_IDENTITY_RE.fullmatch(token)
+    if match is None:
+        raise ValueError("invalid UVC token grammar")
+    segments = match["path"].split(".")
+    canonical = ".".join(segments)
+    version: str | None = None
+    constraint = "none"
+    if match["alias"] is not None:
+        version = match["alias"]
+        constraint = "alias"
+        canonical += f"@{version}"
+    elif match["semver"] is not None:
+        prefix = match["prefix"] or ""
+        core, dash, prerelease = match["semver"].partition("-")
+        major, minor, patch = (str(int(part)) for part in core.split("."))
+        normalized = f"{major}.{minor}.{patch}"
+        if dash:
+            normalized += f"-{prerelease.lower()}"
+        version = normalized
+        constraint = (
+            "compatible"
+            if prefix == "^"
+            else "approximate"
+            if prefix == "~"
+            else "exact"
+        )
+        canonical += f"@{prefix}{normalized}"
+    if match["namespace"] is not None:
+        canonical += f":{match['namespace']}"
+    return {
+        "canonical": canonical,
+        "segments": segments,
+        "depth": len(segments),
+        "domain": segments[0],
+        "approach": segments[-2],
+        "role": segments[-1],
+        "path": segments[1:-2],
+        "version": version,
+        "version_constraint": constraint,
+    }
+
+
+def validate_identity_token_document(document: object) -> list[str]:
+    if not isinstance(document, Mapping) or not isinstance(document.get("token"), str):
+        return []
+    try:
+        parsed = parse_uvc_token(document["token"])
+    except ValueError as exc:
+        return [str(exc)]
+    errors: list[str] = []
+    for field in (
+        "canonical",
+        "segments",
+        "depth",
+        "domain",
+        "approach",
+        "role",
+        "path",
+        "version",
+        "version_constraint",
+    ):
+        if field in document and document[field] != parsed[field]:
+            errors.append(f"{field} contradicts token")
+    return errors
+
+
 def validate_manifest_document(document: object) -> list[str]:
     if not isinstance(document, Mapping):
         return []
-    signature = document.get("signature")
-    if not isinstance(signature, Mapping) or signature.get("algorithm") != "ed25519-multisig":
-        return []
-    signers = signature.get("signers")
-    threshold = signature.get("threshold")
-    if not isinstance(signers, list) or not isinstance(threshold, int):
-        return []
     errors: list[str] = []
-    if threshold > len(signers):
-        errors.append("multisig threshold exceeds signer count")
-    identifiers = [signer.get("id") for signer in signers if isinstance(signer, Mapping)]
-    if len(identifiers) != len(set(identifiers)):
-        errors.append("multisig signer identifiers are not unique")
+    timestamps = document.get("timestamps")
+    if isinstance(timestamps, Mapping):
+        iat = timestamps.get("iat")
+        nbf = timestamps.get("nbf")
+        exp = timestamps.get("exp")
+        iat_dt = parse_rfc3339_date_time(iat) if isinstance(iat, str) else None
+        nbf_dt = parse_rfc3339_date_time(nbf) if isinstance(nbf, str) else None
+        exp_dt = parse_rfc3339_date_time(exp) if isinstance(exp, str) else None
+        if nbf_dt is not None and exp_dt is not None and nbf_dt >= exp_dt:
+            errors.append("timestamps.nbf must precede timestamps.exp")
+        if iat_dt is not None and exp_dt is not None and iat_dt > exp_dt:
+            errors.append("timestamps.iat exceeds timestamps.exp")
+    bundle = document.get("bundle")
+    bundle_id = bundle.get("id") if isinstance(bundle, Mapping) else None
+    composition = document.get("composition")
+    if isinstance(composition, Mapping):
+        conflicts = [
+            item
+            for item in composition.get("conflicts_with", [])
+            if isinstance(item, str)
+        ]
+        requires = [
+            item for item in composition.get("requires", []) if isinstance(item, str)
+        ]
+        if isinstance(bundle_id, str) and bundle_id in conflicts:
+            errors.append("bundle cannot conflict with itself")
+        if isinstance(bundle_id, str) and bundle_id in requires:
+            errors.append("bundle cannot require itself")
+        if set(conflicts) & set(requires):
+            errors.append("composition requires and conflicts_with overlap")
+    metadata = document.get("metadata")
+    if isinstance(metadata, Mapping) and isinstance(metadata.get("csm1"), str):
+        try:
+            csm1_parsed = parse_csm1(metadata["csm1"])
+        except ValueError as exc:
+            errors.append(str(exc))
+        else:
+            if (
+                "persona" in metadata
+                and metadata["persona"] != csm1_parsed["persona_name"]
+            ):
+                errors.append("metadata.persona contradicts metadata.csm1")
+            if (
+                "adherence_level" in metadata
+                and metadata["adherence_level"] != csm1_parsed["adherence"]
+            ):
+                errors.append("metadata.adherence_level contradicts metadata.csm1")
+    signature = document.get("signature")
+    if (
+        isinstance(signature, Mapping)
+        and signature.get("algorithm") == "ed25519-multisig"
+    ):
+        signers = signature.get("signers")
+        threshold = signature.get("threshold")
+        if isinstance(signers, list) and isinstance(threshold, int):
+            if threshold > len(signers):
+                errors.append("multisig threshold exceeds signer count")
+            identifiers = [
+                signer.get("id")
+                for signer in signers
+                if isinstance(signer, Mapping)
+            ]
+            if len(identifiers) != len(set(identifiers)):
+                errors.append("multisig signer identifiers are not unique")
     return errors
 
 
@@ -230,4 +363,6 @@ def validate_fixture_semantics(schema_name: str, document: object) -> list[str]:
         return validate_handshake_message(document)
     if schema_name == "vcp-manifest-v1":
         return validate_manifest_document(document)
+    if schema_name == "vcp-identity-token":
+        return validate_identity_token_document(document)
     return []

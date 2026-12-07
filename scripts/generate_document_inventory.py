@@ -23,7 +23,9 @@ OUTPUT = ROOT / "status" / "document-inventory.json"
 REVIEW_DATE = "2026-08-15"
 ROOTS = ("specs", "schemas", "registries", "veps", "archives")
 EXTRA_ARTIFACTS = (
+    "status/agent-runtime-profile.json",
     "status/document-inventory.schema.json",
+    "status/publication-state.json",
     "status/residual-risks.json",
     "status/residual-risks.schema.json",
 )

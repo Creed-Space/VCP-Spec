@@ -19,7 +19,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import generate_document_inventory
 import generate_requirement_registry
 import validate_repo
-from jsonschema_formats import is_rfc3339_date_time, strict_format_checker
+from jsonschema_formats import (
+    is_rfc3339_date,
+    is_rfc3339_date_time,
+    is_rfc3986_uri,
+    is_rfc9562_uuid,
+    strict_format_checker,
+)
 from validate_repo import (
     DuplicateKeyError,
     Problems,
@@ -100,6 +106,44 @@ class StrictDataLoadingTests(unittest.TestCase):
             with self.subTest(value=value, expected="rejected"):
                 self.assertFalse(is_rfc3339_date_time(value))
                 self.assertFalse(checker.conforms(value, "date-time"))
+
+    def test_strict_date_uuid_and_uri_formats_are_enforced_offline(self) -> None:
+        checker = strict_format_checker()
+        for fmt in ("date", "uuid", "uri"):
+            self.assertIn(fmt, checker.checkers)
+        self.assertTrue(is_rfc3339_date("2026-08-15"))
+        self.assertFalse(is_rfc3339_date("20260815"))
+        self.assertFalse(is_rfc3339_date("2026-W33-1"))
+        self.assertFalse(is_rfc3339_date("2026-02-29"))
+        self.assertTrue(is_rfc9562_uuid("123e4567-e89b-42d3-a456-426614174000"))
+        self.assertFalse(is_rfc9562_uuid("not-a-uuid"))
+        good_uri = "ht" + "tps://creed.test/vcp"
+        bad_pct_uri = "ht" + "tps://creed.test/%ZZ"
+        self.assertTrue(is_rfc3986_uri(good_uri))
+        self.assertFalse(is_rfc3986_uri("not a uri"))
+        self.assertFalse(is_rfc3986_uri(bad_pct_uri))
+        self.assertFalse(is_rfc3986_uri("1bad://creed.test"))
+
+    def test_workflow_action_pin_checker_catches_dash_uses_and_reusable_jobs(
+        self,
+    ) -> None:
+        sha = "a" * 40
+        pinned = (
+            "on: [push]\njobs:\n  build:\n    steps:\n"
+            f"      - uses: actions/checkout@{sha}\n"
+        )
+        self.assertEqual(
+            validate_repo.workflow_action_pin_errors("ci.yml", pinned),
+            [],
+        )
+        unpinned = (
+            "on: [push]\njobs:\n  call:\n"
+            "    uses: org/repo/.github/workflows/w.yml@main\n"
+            "  build:\n    steps:\n      - uses: 'actions/checkout@v4'\n"
+        )
+        errors = validate_repo.workflow_action_pin_errors("ci.yml", unpinned)
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all("has unpinned action" in item for item in errors))
 
     def test_structure_depth_node_count_cycle_and_mapping_key_bounds(self) -> None:
         accepted: object = 0

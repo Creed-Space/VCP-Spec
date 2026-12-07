@@ -162,6 +162,19 @@
       "effective_version": "embedded-or-unversioned",
       "kind": "example",
       "owner": "VCP-Spec maintainers",
+      "path": "schemas/examples/invalid/vcp-agent-runtime-profile-v0.1.invalid-authority-field.json",
+      "publication_class": "illustrative",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "6bdcfab0a18dd6a0e799b51fd9cb4fbd7002237d75735f7ffbcfca867ff4a37b",
+      "status": "illustrative"
+    },
+    {
+      "authority": "Example only; controlling specification and schema take precedence",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "example",
+      "owner": "VCP-Spec maintainers",
       "path": "schemas/examples/invalid/vcp-capability-handshake.invalid-leading-zero-version.json",
       "publication_class": "illustrative",
       "replacement": null,
@@ -188,6 +201,19 @@
       "effective_version": "embedded-or-unversioned",
       "kind": "example",
       "owner": "VCP-Spec maintainers",
+      "path": "schemas/examples/invalid/vcp-identity-token.invalid-contradictory-segments.json",
+      "publication_class": "illustrative",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "059951ee85e576d98ee37a3c1f67f21a0fcc9578bd4f06d46da55a596664c69e",
+      "status": "illustrative"
+    },
+    {
+      "authority": "Example only; controlling specification and schema take precedence",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "example",
+      "owner": "VCP-Spec maintainers",
       "path": "schemas/examples/invalid/vcp-manifest-v1.invalid-composition-layer.json",
       "publication_class": "illustrative",
       "replacement": null,
@@ -206,6 +232,19 @@
       "replacement": null,
       "review_date": "2026-08-15",
       "sha256": "7b6388cc0ce90a516d95adcd8f52927d15dcc9837864662f62631cb9f981a825",
+      "status": "illustrative"
+    },
+    {
+      "authority": "Example only; controlling specification and schema take precedence",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "example",
+      "owner": "VCP-Spec maintainers",
+      "path": "schemas/examples/invalid/vcp-manifest-v1.invalid-inverted-timestamps.json",
+      "publication_class": "illustrative",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "8bfc4b8c151953472fa0641bfa8230bd43644516d63f2b043d22b18811bcff6a",
       "status": "illustrative"
     },
     {
@@ -331,19 +370,6 @@
       "effective_version": "embedded-or-unversioned",
       "kind": "example",
       "owner": "VCP-Spec maintainers",
-      "path": "schemas/examples/vcp-agent-runtime-profile-v0.1.invalid-authority-field.json",
-      "publication_class": "illustrative",
-      "replacement": null,
-      "review_date": "2026-08-15",
-      "sha256": "6bdcfab0a18dd6a0e799b51fd9cb4fbd7002237d75735f7ffbcfca867ff4a37b",
-      "status": "illustrative"
-    },
-    {
-      "authority": "Example only; controlling specification and schema take precedence",
-      "dependencies": [],
-      "effective_version": "embedded-or-unversioned",
-      "kind": "example",
-      "owner": "VCP-Spec maintainers",
       "path": "schemas/examples/vcp-agent-runtime-profile-v0.1.valid-accretive.json",
       "publication_class": "illustrative",
       "replacement": null,
@@ -401,6 +427,19 @@
       "replacement": null,
       "review_date": "2026-08-15",
       "sha256": "672d1254524653fea2622576c9971c98bd77a889d43ebf88aa62d70e94d9ad5d",
+      "status": "illustrative"
+    },
+    {
+      "authority": "Example only; controlling specification and schema take precedence",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "example",
+      "owner": "VCP-Spec maintainers",
+      "path": "schemas/examples/vcp-identity-token.valid.json",
+      "publication_class": "illustrative",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "309a84fdd452386334b0809385983742c2893868acd6dc19ed90f4fbf27db27e",
       "status": "illustrative"
     },
     {
@@ -491,7 +530,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "103f4c93d1f7382db76e0efea1db467b8d214a0d51c84c58802ba86a65cc03dd",
+      "sha256": "ad25f0b220eafe94c42cdaeb4c0f6d57250c0faf7273e591cddec4b92cc70f3a",
       "status": "source-schema-candidate"
     },
     {
@@ -504,7 +543,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "112570ad8e903d484a1323120fbf9fe7c145070e8785edacfc610b3c70dcd1e9",
+      "sha256": "af4c488b9ea34d01cb95105dc5768ad13edced739b11f31763627dd1a4a88b27",
       "status": "source-schema-candidate"
     },
     {
@@ -517,7 +556,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "4aadb5d3029a43a491832c629f530e4b41696d462817c28d9d98ec7275002727",
+      "sha256": "b0b05b7a2848f2da4ec5e21a0705bb9713e37400b735cab13cdd2d5c46c3a779",
       "status": "source-schema-candidate"
     },
     {
@@ -530,7 +569,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "7d61176b22f795745dbf37a96bc51161919bbced1d3f6e1d8164142b041f821d",
+      "sha256": "b90e9336465aa9d7c3839a75e5bc2fb7817503eab586959e209d557d4687d682",
       "status": "source-schema-candidate"
     },
     {
@@ -543,7 +582,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "2f7bad2da6a8dbcaaa36a644b64548700db0a9c8ada64d9e6f317eb5048c2eda",
+      "sha256": "f8d5088c970224eb10a2c659a82ab73e89dc95abfe5e79ee994736b2094b09ae",
       "status": "source-schema-candidate"
     },
     {
@@ -556,7 +595,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "57f8098962c872a619d57bfc117de372daa46a9e8f8c724bcb26ada3a495ca9a",
+      "sha256": "dad4b57b53a7f463b6a0486db13bf02566a16bff1ad47907f8e18c240473163e",
       "status": "source-schema-candidate"
     },
     {
@@ -569,7 +608,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "5aaabbd294f88c808c29b227437aa06cd1e9575bfa5b16dd4c9b3003b8690d9f",
+      "sha256": "e6434d75cfe7b6692ce264ee49f4dff9a59ce9f1b90c423ca3525ce6413e574a",
       "status": "source-schema-candidate"
     },
     {
@@ -582,7 +621,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "625f3267fa897695476053299d77285409b99855a22c26e9842001b664f795eb",
+      "sha256": "06dec3ea82deaaa79feafe2605bda0f6e6ccf053a1b2818577272d0ca9822cff",
       "status": "source-schema-candidate"
     },
     {
@@ -595,7 +634,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "1ce1b3a326e9425c909ea0b7b17610e8c05bdce502220628c2961afbfe782b47",
+      "sha256": "b67e9ca05eab421153fc1a17c2228c0bb1e14c424d13297cb5616b14a84bee68",
       "status": "source-schema-candidate"
     },
     {
@@ -1176,11 +1215,37 @@
       "effective_version": "embedded-or-unversioned",
       "kind": "machine-readable-artifact",
       "owner": "VCP-Spec maintainers",
+      "path": "status/agent-runtime-profile.json",
+      "publication_class": "normative-candidate",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "00a6d4b88f5d46289b925824023e99142e39c96c4847d95c2a0e5efff78b5fe6",
+      "status": "active-source-candidate"
+    },
+    {
+      "authority": "Interim VCP-Spec maintainers; immutable release authority remains open",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "machine-readable-artifact",
+      "owner": "VCP-Spec maintainers",
       "path": "status/document-inventory.schema.json",
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "00c35dc137efb8f4e8a0880564bf4eedf25a6b92cf207e5ff99ce70fc0898ad3",
+      "sha256": "ec6f21da970344ee9080e308b0374d60c14655bc5c4ed0a08f41820186dc513d",
+      "status": "active-source-candidate"
+    },
+    {
+      "authority": "Interim VCP-Spec maintainers; immutable release authority remains open",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "machine-readable-artifact",
+      "owner": "VCP-Spec maintainers",
+      "path": "status/publication-state.json",
+      "publication_class": "normative-candidate",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "9ebf8101c79b6d1104f758c1e4ddb4a8fdaa13a8023b5e9dc60cf3e31acf5b29",
       "status": "active-source-candidate"
     },
     {
@@ -1206,7 +1271,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "868e25fdf112973b90cc2d468a7e7aef3942fc63e2282f86b2aead679944916c",
+      "sha256": "9d17b5a7a783a30bac43dc8a0a324cc927bedd2b850822c1dfcff325f4f91e37",
       "status": "active-source-candidate"
     },
     {

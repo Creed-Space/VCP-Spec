@@ -1,0 +1,21 @@
+{
+  "token": "company.acme.legal.compliance@^2.0.0:SEC",
+  "canonical": "company.acme.legal.compliance@^2.0.0:SEC",
+  "segments": [
+    "company",
+    "acme",
+    "legal",
+    "compliance"
+  ],
+  "depth": 4,
+  "domain": "company",
+  "approach": "legal",
+  "role": "compliance",
+  "path": [
+    "acme"
+  ],
+  "namespace_type": "org",
+  "namespace": "company.acme",
+  "version": "2.0.0",
+  "version_constraint": "compatible"
+}

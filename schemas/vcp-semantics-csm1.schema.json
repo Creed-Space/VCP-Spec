@@ -250,7 +250,10 @@
           "persona": {
             "const": "C"
           }
-        }
+        },
+        "required": [
+          "persona"
+        ]
       },
       "then": {
         "properties": {

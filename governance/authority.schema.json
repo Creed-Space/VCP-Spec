@@ -16,29 +16,66 @@
     "decision_record_root"
   ],
   "properties": {
-    "$schema": { "type": "string" },
-    "schema": { "const": "vcp-governance-authority/1" },
-    "as_of": { "type": "string", "format": "date" },
-    "status": { "const": "interim-unratified" },
-    "canonical_repository": { "type": "string", "format": "uri" },
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "vcp-governance-authority/1"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "const": "interim-unratified"
+    },
+    "canonical_repository": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^\\s\\u0000-\\u001F\\u007F]+$"
+    },
     "interim_administrator": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "basis", "authority_limit"],
+      "required": [
+        "name",
+        "basis",
+        "authority_limit"
+      ],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "basis": { "type": "string", "minLength": 1 },
-        "authority_limit": { "type": "string", "minLength": 1 }
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_limit": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "tsc": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["constituted", "ratification_record", "seated_members"],
+      "required": [
+        "constituted",
+        "ratification_record",
+        "seated_members"
+      ],
       "properties": {
-        "constituted": { "const": false },
-        "ratification_record": { "type": "null" },
-        "seated_members": { "type": "array", "maxItems": 0 }
+        "constituted": {
+          "const": false
+        },
+        "ratification_record": {
+          "type": "null"
+        },
+        "seated_members": {
+          "type": "array",
+          "maxItems": 0
+        }
       }
     },
     "claims": {
@@ -54,16 +91,38 @@
         "canonical_render_selected"
       ],
       "properties": {
-        "neutral_governance": { "const": false },
-        "foundation_transfer": { "const": false },
-        "licensing_matrix_approved": { "const": false },
-        "patent_policy_approved": { "const": false },
-        "trademark_policy_approved": { "const": false },
-        "certification_authority": { "const": false },
-        "canonical_render_selected": { "const": false }
+        "neutral_governance": {
+          "const": false
+        },
+        "foundation_transfer": {
+          "const": false
+        },
+        "licensing_matrix_approved": {
+          "const": false
+        },
+        "patent_policy_approved": {
+          "const": false
+        },
+        "trademark_policy_approved": {
+          "const": false
+        },
+        "certification_authority": {
+          "const": false
+        },
+        "canonical_render_selected": {
+          "const": false
+        }
       }
     },
-    "canonical_vep_tracker": { "type": "string", "format": "uri" },
-    "decision_record_root": { "type": "string", "minLength": 1 }
-  }
+    "canonical_vep_tracker": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^\\s\\u0000-\\u001F\\u007F]+$"
+    },
+    "decision_record_root": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "description": "Machine-readable interim governance authority and unratified claim boundaries for VCP-Spec."
 }

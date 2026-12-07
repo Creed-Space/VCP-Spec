@@ -574,6 +574,9 @@ def validate_schemas(problems: Problems) -> dict[str, tuple[dict[str, object], o
         except Exception as exc:  # noqa: BLE001  # validator classes expose distinct errors
             problems.add(f"{relative(path)} is not a valid declared schema: {exc}")
             continue
+        description = loaded.get("description")
+        if not isinstance(description, str) or not description.strip():
+            problems.add(f"{relative(path)} must include a non-empty top-level description")
         validate_schema_references(path, loaded, problems)
         schema_id = loaded.get("$id")
         if isinstance(schema_id, str):
@@ -622,6 +625,15 @@ def validate_fixtures(
             )
             continue
         schema_name, expectation = match.groups()
+        in_invalid_dir = path.is_relative_to(examples / "invalid")
+        if expectation == "invalid" and not in_invalid_dir:
+            problems.add(
+                f"{relative(path)} must be placed under schemas/examples/invalid/"
+            )
+        elif expectation == "valid" and in_invalid_dir:
+            problems.add(
+                f"{relative(path)} must not be placed under schemas/examples/invalid/"
+            )
         if schema_name not in schemas:
             problems.add(f"{relative(path)} names unknown schema {schema_name!r}")
             continue
@@ -645,7 +657,9 @@ def validate_fixtures(
             problems.add(f"{relative(path)} should be rejected but was accepted")
     for required in (
         "vcp-adaptation-context",
+        "vcp-agent-runtime-profile-v0.1",
         "vcp-capability-handshake",
+        "vcp-identity-token",
         "vcp-manifest-v1",
         "vcp-messaging-v1.2",
         "vcp-semantics-csm1",
@@ -1327,6 +1341,19 @@ PROTOCOL_PROSE_RULES = {
             "MAY omit the `unsupported` field",
         ),
     },
+    "docs/openapi/vcp_actions.yaml": {
+        "required": (
+            "- D: Mediator",
+            "G4+E:ELEM",
+            "system_context:",
+        ),
+        "forbidden": (
+            "Hotrod",
+            "R: Anchor",
+            "G4:ELEM",
+            "Returns all 8 archetypal personas",
+        ),
+    },
 }
 
 
@@ -1365,6 +1392,79 @@ def _duplicate_values(entries: object, field: str) -> bool:
     return len(serialized) != len(set(serialized))
 
 
+WORKFLOW_USES_LINE_RE = re.compile(
+    r"^\s*(?:-\s*)?uses:\s*['\"]?([^#'\"\s]+)['\"]?",
+    re.MULTILINE,
+)
+IMMUTABLE_ACTION_RE = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
+
+
+def workflow_action_pin_errors(label: str, workflow_text: str) -> list[str]:
+    """Require 40-hex commit SHA pins on every workflow action reference."""
+    discovered: list[str] = list(WORKFLOW_USES_LINE_RE.findall(workflow_text))
+    try:
+        parsed = yaml.load(workflow_text, Loader=UniqueKeyLoader)
+    except yaml.YAMLError as exc:
+        return [f"{label} is not valid workflow YAML: {exc}"]
+    if isinstance(parsed, Mapping):
+        jobs = parsed.get("jobs")
+        if isinstance(jobs, Mapping):
+            for job in jobs.values():
+                if not isinstance(job, Mapping):
+                    continue
+                job_uses = job.get("uses")
+                if isinstance(job_uses, str):
+                    discovered.append(job_uses.strip())
+                steps = job.get("steps")
+                if isinstance(steps, list):
+                    for step in steps:
+                        if isinstance(step, Mapping) and isinstance(
+                            step.get("uses"), str
+                        ):
+                            discovered.append(step["uses"].strip())
+    seen: set[str] = set()
+    errors: list[str] = []
+    for use in discovered:
+        if use in seen:
+            continue
+        seen.add(use)
+        if not IMMUTABLE_ACTION_RE.fullmatch(use):
+            errors.append(f"{label} has unpinned action: {use}")
+    return errors
+
+
+def validate_auxiliary_json_artifacts(problems: Problems) -> None:
+    """Validate tracked JSON records outside schema-paired registries."""
+    pub = load_json(ROOT / "status/publication-state.json", problems)
+    if isinstance(pub, dict):
+        if pub.get("schema") != "vcp-publication-state/1":
+            problems.add("status/publication-state.json has unknown schema")
+        artifacts = pub.get("artifacts")
+        if not isinstance(artifacts, list) or not artifacts:
+            problems.add("status/publication-state.json must declare artifacts")
+        elif _duplicate_values(artifacts, "id"):
+            problems.add("status/publication-state.json repeats artifact IDs")
+    arp = load_json(ROOT / "status/agent-runtime-profile.json", problems)
+    if isinstance(arp, dict):
+        if arp.get("ratified") is not False:
+            problems.add(
+                "status/agent-runtime-profile.json must remain unratified candidate"
+            )
+        if not isinstance(arp.get("implemented"), dict):
+            problems.add(
+                "status/agent-runtime-profile.json must declare implemented map"
+            )
+    terms_doc = load_json(ROOT / "registries/agent-runtime-terms.json", problems)
+    if isinstance(terms_doc, dict):
+        terms = terms_doc.get("terms")
+        if not isinstance(terms, list) or not terms:
+            problems.add("registries/agent-runtime-terms.json must declare terms")
+        elif _duplicate_values(terms, "term"):
+            problems.add("registries/agent-runtime-terms.json repeats term names")
+    load_json(ROOT / "artifacts/rendered-candidates/manifest.json", problems)
+    load_json(ROOT / "package.json", problems)
+
+
 def validate_repository_invariants(problems: Problems) -> None:
     for relative_path in REQUIRED_RELEASE_FILES:
         if not (ROOT / relative_path).is_file():
@@ -1375,6 +1475,7 @@ def validate_repository_invariants(problems: Problems) -> None:
             cwd=ROOT,
             text=True,
             capture_output=True,
+            stdin=subprocess.DEVNULL,
             check=False,
             timeout=60,
         )
@@ -1389,6 +1490,7 @@ def validate_repository_invariants(problems: Problems) -> None:
             cwd=ROOT,
             text=True,
             capture_output=True,
+            stdin=subprocess.DEVNULL,
             check=False,
             timeout=60,
         )
@@ -1603,6 +1705,7 @@ def validate_repository_invariants(problems: Problems) -> None:
             cwd=ROOT,
             check=False,
             capture_output=True,
+            stdin=subprocess.DEVNULL,
             timeout=60,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -1635,8 +1738,7 @@ def validate_repository_invariants(problems: Problems) -> None:
                     f"candidate file changed during validation: {relative(path)}: {exc}"
                 )
 
-    uses_re = re.compile(r"^\s*uses:\s*([^#\s]+)", re.MULTILINE)
-    immutable_action = re.compile(r"^[^@]+@[0-9a-f]{40}$")
+    validate_auxiliary_json_artifacts(problems)
     for workflow in sorted((ROOT / ".github/workflows").glob("*.yml")):
         try:
             workflow_text = read_regular_text(
@@ -1648,9 +1750,8 @@ def validate_repository_invariants(problems: Problems) -> None:
         except (OSError, UnicodeError, ValueError) as exc:
             problems.add(f"{relative(workflow)} is not readable: {exc}")
             continue
-        for use in uses_re.findall(workflow_text):
-            if not immutable_action.fullmatch(use):
-                problems.add(f"{relative(workflow)} has unpinned action: {use}")
+        for error in workflow_action_pin_errors(relative(workflow), workflow_text):
+            problems.add(error)
 
 
 def main() -> int:
