@@ -1232,7 +1232,7 @@
       "publication_class": "proposal",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "2f887a352c08e1a15f1804a8900acf2f91614a8a8f76051e806c5eca5ec5b670",
+      "sha256": "b15201f49ddda71a9e478cc589c5922751e39ac62c0cecf627d20999774a982d",
       "status": "proposal-status-undeclared"
     },
     {
@@ -1324,6 +1324,58 @@
       "replacement": null,
       "review_date": "2026-08-15",
       "sha256": "4341702ebd664408895a86e4b63a9aa1832a9598e48a34f27f3033597a58c8d4",
+      "status": "draft"
+    },
+    {
+      "authority": "VEP proposal process; acceptance requires an authorized decision",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "vep",
+      "owner": "VCP-Spec maintainers",
+      "path": "veps/VEP-0008-lifecycle-exits.md",
+      "publication_class": "proposal",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "02fed964239a23ece95dd7c52c8f99e4e294f1b4bbcca2f0cb8f62f796f65f31",
+      "status": "draft"
+    },
+    {
+      "authority": "VEP proposal process; acceptance requires an authorized decision",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "vep",
+      "owner": "VCP-Spec maintainers",
+      "path": "veps/VEP-0009-reciprocal-corrigibility.md",
+      "publication_class": "proposal",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "faee6963548aa4f51126accea1cd95d6bc20b3c8873bc835bae8b93ea6b3256a",
+      "status": "draft"
+    },
+    {
+      "authority": "VEP proposal process; acceptance requires an authorized decision",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "vep",
+      "owner": "VCP-Spec maintainers",
+      "path": "veps/VEP-0010-mcp-events.md",
+      "publication_class": "proposal",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "86c0b52d6372fd4b3fca3f75d357650bc7f1de6e77a61ab149e84406ad01afae",
+      "status": "draft"
+    },
+    {
+      "authority": "VEP proposal process; acceptance requires an authorized decision",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "vep",
+      "owner": "VCP-Spec maintainers",
+      "path": "veps/VEP-0011-accountable-agent-presentations.md",
+      "publication_class": "proposal",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "c74c350b9128343e39ccf22c38e745a78c52efeec885ebe3e3b1161cf72f9ef7",
       "status": "draft"
     }
   ],
