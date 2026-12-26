@@ -101,7 +101,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "e61976c8535d38960fadfdef5c53e6bffa89a3da0cdc0882955a187f8d8869a5",
+      "sha256": "5466804d6091efaec7b3b46847bf3cae7859fe0dd1413973881fd57494c46a4f",
       "status": "active-source-candidate"
     },
     {
@@ -634,7 +634,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "29812a5e9ffc5f39c640e4da66e44a4080c6de1518317f3eaef71e4567e85e9f",
+      "sha256": "29f57f30c830b246f6c20c86cdff1e88e4a0510553f95a4f76364c8632ca39c5",
       "status": "active-source-candidate"
     },
     {
@@ -777,7 +777,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "0344f966fbc9276109adfac275b9576898afe3edc1ee9fefdfcd31fb9fa61b93",
+      "sha256": "8d87a8ce63bebe4eb319d4787856d5d40c27357e7282107ce99d252ac8659109",
       "status": "current-source-baseline"
     },
     {
@@ -868,7 +868,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "61bb5991531fb9080ba66caa8e34d394a37b0884b55b40f30fc683cfa93acdbf",
+      "sha256": "e0b973dad04e7321e9e95bac6de113f757bc203f3b0c8321a7a66256cb40b57c",
       "status": "active-source-candidate"
     },
     {
@@ -894,7 +894,7 @@
       "publication_class": "proposal",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "2dc79765eafcd83f45fb46eab93ce3c40803e7b0ca06c6e8bee682e4571e3d31",
+      "sha256": "e05efb7577f1b0b510a303c0886ce766df86c30b12290c84963fc6f942753112",
       "status": "research-or-submission-draft"
     },
     {
@@ -1245,7 +1245,7 @@
       "publication_class": "proposal",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "db144917a71037b21765a75e8181b89bafe52dac2ed52317baac22f41807e62d",
+      "sha256": "d4724397363ebc3245ca908c189b766471cae7d8ec11343eb36a4b9b02b3d92f",
       "status": "recorded-pre-charter-acceptance"
     },
     {
@@ -1258,7 +1258,7 @@
       "publication_class": "proposal",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "1193e3402287ec5e2b6768d9242e50efe773736ce92c4a99ce3e2e38a932b53b",
+      "sha256": "48ba29f8a57649fe5f4034b282bc2902e3a77af26c42ab3f52a202298ce342bc",
       "status": "recorded-pre-charter-acceptance"
     },
     {
@@ -1271,7 +1271,7 @@
       "publication_class": "proposal",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "db95c036da3b76cfe39effc3365c61f67dab754690bd6419fa55411da1f74101",
+      "sha256": "ac389c5094037be56040bafb8a5ee9eb7785e29bcd4f6642e32b7a0695a43acf",
       "status": "recorded-pre-charter-acceptance"
     },
     {
@@ -1297,7 +1297,7 @@
       "publication_class": "proposal",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "2f252adb166757100d2c738770479b5f6c5bcfc963bea048d7922e3e0f88f844",
+      "sha256": "0989df6b6d8f65555c02ae1e0fefdfc2f5e655caf78e1cbd4b906272e6e8e68e",
       "status": "draft"
     },
     {

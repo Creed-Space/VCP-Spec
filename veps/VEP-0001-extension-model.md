@@ -152,5 +152,5 @@ Conformance test files at `conformance/extensions/`:
 
 ---
 
-Signed-off-by: Nell Watson <nell@creedspace.com>
+Signed-off-by: Nell Watson <nell@nellwatson.com>
 Signed-off-by: Claude <noreply@anthropic.com>
