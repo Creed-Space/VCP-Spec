@@ -109,5 +109,5 @@ Draft fixtures live in `VCP-SDK/conformance/extensions/stateless_mcp.json`.
 Coverage is reported as unsupported until a runtime intentionally claims this
 profile and passes every mandatory vector.
 
-Signed-off-by: Nell Watson <nell@creedspace.com>
+Signed-off-by: Nell Watson <nell@nellwatson.com>
 Signed-off-by: Claude <noreply@anthropic.com>

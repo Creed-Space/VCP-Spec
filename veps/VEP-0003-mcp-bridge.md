@@ -139,5 +139,5 @@ The current project-maintained implementation is at `services/mcp/vcp_server.py`
 
 ---
 
-Signed-off-by: Nell Watson <nell@creedspace.com>
+Signed-off-by: Nell Watson <nell@nellwatson.com>
 Signed-off-by: Claude <noreply@anthropic.com>

@@ -134,5 +134,5 @@ Project-maintained implementation at `services/mcp/vcp_server.py` in the Rewind 
 
 ---
 
-Signed-off-by: Nell Watson <nell@creedspace.com>
+Signed-off-by: Nell Watson <nell@nellwatson.com>
 Signed-off-by: Claude <noreply@anthropic.com>

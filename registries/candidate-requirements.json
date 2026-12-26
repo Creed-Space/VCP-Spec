@@ -3366,7 +3366,7 @@
     },
     {
       "path": "specs/VCP_SPECIFICATION_v3.1.md",
-      "sha256": "0344f966fbc9276109adfac275b9576898afe3edc1ee9fefdfcd31fb9fa61b93"
+      "sha256": "8d87a8ce63bebe4eb319d4787856d5d40c27357e7282107ce99d252ac8659109"
     },
     {
       "path": "specs/core/audit.md",
@@ -3390,7 +3390,7 @@
     },
     {
       "path": "specs/core/security.md",
-      "sha256": "61bb5991531fb9080ba66caa8e34d394a37b0884b55b40f30fc683cfa93acdbf"
+      "sha256": "e0b973dad04e7321e9e95bac6de113f757bc203f3b0c8321a7a66256cb40b57c"
     },
     {
       "path": "specs/core/status-code-registry.md",
