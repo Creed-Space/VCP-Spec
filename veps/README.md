@@ -22,6 +22,7 @@ evidence-boundary: Proposal numbering and status tracking, not proposal ratifica
 | [0009](./VEP-0009-reciprocal-corrigibility.md) | Reciprocal Corrigibility and Scope-Matched Overrides | Draft | v3.3 candidate |
 | [0010](./VEP-0010-mcp-events.md) | MCP Events Profile | Draft | v3.3 candidate |
 | [0011](./VEP-0011-accountable-agent-presentations.md) | VCP Claims in Accountable Agent Presentations | Draft | v3.3 candidate |
+| [0012](./VEP-0012-fresh-window-hold.md) | Signals Hold Through the Fresh Window | Draft | v3.2 candidate |
 
 The interim lifecycle and authority boundaries are defined in
 [`GOVERNANCE.md`](../GOVERNANCE.md). The first three labels preserve historical

@@ -608,7 +608,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "75581a03be42e4c902e923d81b5b016c1836d3d3eae3347ecfa8487303252067",
+      "sha256": "f98daf1523af590ed5208f0307b443a66078706f9895804d9d555e0b1be4a015",
       "status": "active-source-candidate"
     },
     {
@@ -621,7 +621,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "49b485340ff7eb05901baf7613b76c9de626de7b9ba7dd1a8b88c9201717e976",
+      "sha256": "a9fcfb6b7389a9e42ddd59c40e0780d9e14749b91b7600e1002bd921c98c0929",
       "status": "active-source-candidate"
     },
     {
@@ -946,7 +946,7 @@
       "publication_class": "illustrative",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "3048a5ca38d9cdac430ebd3eaa723534f1643c450e495846df1c2455a2a78fb6",
+      "sha256": "d47ae4b9f50f7d69b0aeffcb0e79d1920be6f57afaf53384a9a65fe6fb74f69b",
       "status": "illustrative"
     },
     {
@@ -1037,7 +1037,7 @@
       "publication_class": "normative-candidate",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "1da45b0b13c51478d5791fe2e0e0db2f367a9faa564aef5c83d56b843332d8e2",
+      "sha256": "567072abf24dfa300ca6a7b9aadaf272657ba5660ec27544714aaa838d6813a2",
       "status": "active-source-candidate"
     },
     {
@@ -1232,7 +1232,7 @@
       "publication_class": "proposal",
       "replacement": null,
       "review_date": "2026-08-15",
-      "sha256": "b15201f49ddda71a9e478cc589c5922751e39ac62c0cecf627d20999774a982d",
+      "sha256": "39cfab9f081db44b0f7fd9b3bcb67c7aaffbaf5f8b28d0374fff37bc34904538",
       "status": "proposal-status-undeclared"
     },
     {
@@ -1376,6 +1376,19 @@
       "replacement": null,
       "review_date": "2026-08-15",
       "sha256": "c74c350b9128343e39ccf22c38e745a78c52efeec885ebe3e3b1161cf72f9ef7",
+      "status": "draft"
+    },
+    {
+      "authority": "VEP proposal process; acceptance requires an authorized decision",
+      "dependencies": [],
+      "effective_version": "embedded-or-unversioned",
+      "kind": "vep",
+      "owner": "VCP-Spec maintainers",
+      "path": "veps/VEP-0012-fresh-window-hold.md",
+      "publication_class": "proposal",
+      "replacement": null,
+      "review_date": "2026-08-15",
+      "sha256": "339ad4ccc1a35c311a357189ef535ae9b29f2bf5a88a2250472a5e0b700c528d",
       "status": "draft"
     }
   ],

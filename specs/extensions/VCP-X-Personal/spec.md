@@ -239,6 +239,24 @@ Per-dimension configuration for decay behavior.
 | `full_decay_seconds`    | float | null      | null          | For LINEAR curve: time to reach baseline         |
 | `step_thresholds`       | list | null        | null          | For STEP curve: list of (seconds, intensity) pairs|
 
+**Fresh window.** Until `fresh_window_seconds` have passed since `declared_at`, the
+effective intensity MUST NOT fall below the declared intensity, whichever curve is
+set. With `curve_value` as the result of Sections 3.4 to 3.6 at `elapsed_seconds`:
+
+```
+if elapsed_seconds <= 0:
+    effective_intensity = declared_intensity
+elif elapsed_seconds < fresh_window_seconds:
+    effective_intensity = max(declared_intensity, curve_value)
+else:
+    effective_intensity = curve_value
+```
+
+`elapsed_seconds` always counts from `declared_at`. An implementation MUST NOT
+subtract the window from it. With the defaults in Section 3.3 a signal simply keeps
+its declared intensity until the window ends. Only a `baseline` or a step threshold
+above the declared intensity can raise it before then.
+
 ### 3.3 Default Decay Configurations
 
 These defaults are tuned to the expected temporal profiles of each dimension.
@@ -271,12 +289,14 @@ For the default exponential curve:
 ```
 lambda = ln(2) / half_life_seconds
 decayed_float = baseline + (declared_intensity - baseline) * e^(-lambda * elapsed_seconds)
-effective_intensity = max(baseline, floor(decayed_float))
+curve_value = max(baseline, floor(decayed_float))
 ```
 
 This produces a smooth exponential decline from `declared_intensity` toward
 `baseline`, with the half-life controlling the rate. The result is floored to
-produce integer intensity values.
+produce integer intensity values. Because the curve counts from `declared_at`, it is
+already below the declared value when the fresh window ends: with the defaults in
+Section 3.3, a signal declared at 4 reads 4 through its window and 3 as soon as it ends.
 
 ### 3.5 Linear Decay Formula
 
@@ -285,10 +305,10 @@ For linear curves:
 ```
 fraction = min(1.0, elapsed_seconds / full_decay_seconds)
 decayed_float = declared_intensity - (declared_intensity - baseline) * fraction
-effective_intensity = max(baseline, floor(decayed_float))
+curve_value = max(baseline, floor(decayed_float))
 ```
 
-The signal declines uniformly from `declared_intensity` to `baseline` over exactly
+The line runs uniformly from `declared_intensity` at `declared_at` to `baseline` at
 `full_decay_seconds`. If `full_decay_seconds` is null or zero, the signal does
 not decay.
 
@@ -313,7 +333,8 @@ the current intensity.
 ```
 
 If no threshold matches (elapsed < smallest `after_seconds`), the declared
-intensity is returned unchanged.
+intensity is returned unchanged. A threshold inside the fresh window (Section 3.2)
+cannot lower the signal below its declared intensity until the window ends.
 
 ---
 
@@ -859,3 +880,4 @@ Example preset "deep_work":
 | 1.0.0   | 2026-02-28 | Initial stable release, replaces VCP 3.0 prosaic |
 | 1.1.0   | 2026-03-17 | Added `measured` SignalSource; §7.6 cross-substrate credibility; §7.7 industrial/multi-party consent (recorded in `specs/CHANGELOG.md` 3.1.2) |
 | —       | 2026-09-24 | Editorial, no wire or version change: context tiers replace the old layer numbering (§1.1); the §5.5 decay example is corrected; §6 and §7 now restate the Core Security SS3.7 rule that inference models MUST NOT receive raw personal signals, and §9 lists it as conformance item 6. The rule already bound every VCP 3.1 implementation through Core Security. |
+| —       | 2026-12-26 | 3.2 candidate ([VEP-0012](../../../veps/VEP-0012-fresh-window-hold.md), Draft), no wire, schema or version change: a signal cannot fall below its declared intensity until the fresh window ends (§3.2). The §3.4 and §3.5 formulas now give `curve_value`, which §3.2 turns into the effective intensity. The §3.2 table, §4.1 and the schema already said a signal does not decay inside the window. Values after the window are unchanged. |

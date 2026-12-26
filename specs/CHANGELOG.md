@@ -25,6 +25,11 @@ recorded authorized decision.
 - **Adherence range**: `schemas/vcp-manifest-v1.schema.json` `metadata.adherence_level` accepts 0 (VCP/S §2.7), and the Custom persona's default adherence range is 0-5.
 - **VCP-X-Personal**: restates the Core Security SS3.7 rule that inference models MUST NOT receive raw personal signals, and lists it as a conformance item.
 
+### Changed (2026-12-26, VEP-0012 Draft)
+- **Fresh window** (VCP-X-Personal §3.2, §3.4 to §3.6; VCP/A §4.2): a personal signal cannot fall below its declared intensity until its fresh window ends. The §3.2 table, §4.1 and the schema already said a signal does not decay inside the window, but the formulas applied decay from the first second. Values after the window are unchanged.
+- **VCP/A §4.3**: no longer gives every dimension the same fresh window and stale threshold; it points to the per-dimension values in VCP-X-Personal §3.3.
+- **Worked example** (`specs/examples/personal-state-roundtrip.md`): recalculated to follow VCP-X-Personal §3.4 and §4.1. It had subtracted the window from the elapsed time and compared unrounded values, and its exponential column was wrong.
+
 ### Fixed
 - **`schemas/vcp-identity-token.schema.json`**: `definitions.segment.pattern` now matches the normative ABNF (`segment = LALPHA *31(LALPHA / DIGIT / "-")`, trailing hyphen permitted) and the reference SDK; `properties.canonical` accepts the preserved uppercase `:NS` suffix and documents that only path and prerelease are lowercased; the schema now declares `additionalProperties: false`.
 

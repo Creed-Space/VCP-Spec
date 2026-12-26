@@ -85,57 +85,58 @@ The VCP bundle transmits only the protection level to the inference model:
 
 ## Step 3: Decay at T+15 Minutes (10:15 AM)
 
-No user engagement has occurred. Both signals are decaying.
+No user engagement has occurred, and every signal's fresh window has ended. A signal cannot fall below its declared intensity until that window ends. After it, the curve applies to the whole time since `declared_at`, and the result is rounded down (VCP-X-Personal §3.2 and §3.4).
 
 ### Cognitive State Decay
 
-Default config: `half_life=720s (12min), curve=exponential, fresh_window=60s, baseline=1`
+Default config: `half_life=720s (12min), curve=exponential, fresh_window=60s, stale_threshold=0.3, baseline=1`
 
 ```
-elapsed = 900s (15 minutes)
-fresh_window = 60s → decay has been active for 840s
-effective_elapsed = 840s
+elapsed = 900s (15 minutes), past the 60s fresh window
 
-decayed_intensity = baseline + (initial - baseline) × 0.5^(elapsed / half_life)
-                  = 1 + (4 - 1) × 0.5^(840 / 720)
-                  = 1 + 3 × 0.5^1.167
-                  = 1 + 3 × 0.446
-                  = 1 + 1.338
-                  = 2.338
+decayed = baseline + (declared - baseline) × 0.5^(elapsed / half_life)
+        = 1 + (4 - 1) × 0.5^(900 / 720)
+        = 1 + 3 × 0.5^1.25
+        = 1 + 3 × 0.4204
+        = 2.261
 
-lifecycle_state = DECAYING (above stale_threshold of 0.3 × (4-1) + 1 = 1.9)
+effective_intensity = floor(2.261) = 2
+stale_level = 1 + (4 - 1) × 0.3 = 1.9
+
+2 > 1.9 → lifecycle_state = DECAYING
 ```
 
 ### Perceived Urgency Decay
 
-Default config: `half_life=900s (15min), curve=exponential, fresh_window=60s, baseline=1`
+Default config: `half_life=900s (15min), curve=exponential, fresh_window=60s, stale_threshold=0.35, baseline=1`
 
 ```
-elapsed = 900s
-effective_elapsed = 840s
+elapsed = 900s, past the 60s fresh window
 
-decayed_intensity = 1 + (4 - 1) × 0.5^(840 / 900)
-                  = 1 + 3 × 0.5^0.933
-                  = 1 + 3 × 0.524
-                  = 1 + 1.572
-                  = 2.572
+decayed = 1 + (4 - 1) × 0.5^(900 / 900)
+        = 1 + 3 × 0.5
+        = 2.500
 
-lifecycle_state = DECAYING
+effective_intensity = floor(2.500) = 2
+stale_level = 1 + (4 - 1) × 0.35 = 2.05
+
+2 <= 2.05, and 2 is above the baseline → lifecycle_state = STALE
 ```
+
+Stale signals are still available but clients SHOULD treat them with reduced confidence.
 
 ### Current State at T+15min
 
-The internal decayed state (illustrative; the unrounded `intensity`,
-`lifecycle_state` and `original_intensity` fields are implementation state
-and are not part of the `PersonalSignal` wire schema, which carries an
-integer 1-5 `intensity`):
+The internal decayed state (illustrative; the `lifecycle_state` and
+`original_intensity` fields are implementation state and are not part of the
+`PersonalSignal` wire schema):
 
 ```jsonc
 {
   "personal": {
     "cognitive_state": {
       "category": "focused",
-      "intensity": 2.338,
+      "intensity": 2,
       "source": "decayed",
       "lifecycle_state": "DECAYING",
       "original_intensity": 4,
@@ -143,15 +144,15 @@ integer 1-5 `intensity`):
     },
     "perceived_urgency": {
       "category": "pressured",
-      "intensity": 2.572,
+      "intensity": 2,
       "source": "decayed",
-      "lifecycle_state": "DECAYING",
+      "lifecycle_state": "STALE",
       "original_intensity": 4,
       "declared_at": "2026-02-28T10:00:00Z"
     },
     "energy_level": {
       "category": "rested",
-      "intensity": 2.190,
+      "intensity": 2,
       "source": "decayed",
       "lifecycle_state": "DECAYING",
       "original_intensity": 3,
@@ -165,7 +166,7 @@ integer 1-5 `intensity`):
 
 ## Step 4: Engagement Reset at T+16 Minutes
 
-The user sends a message, triggering an engagement event. Cognitive state resets because `reset_on_engagement: true`:
+The user sends a message, triggering an engagement event. Cognitive state resets because `reset_on_engagement: true`, and its fresh window starts again:
 
 ```json
 {
@@ -183,51 +184,46 @@ Perceived urgency does NOT reset — it continues decaying. The `reset_on_engage
 
 ---
 
-## Step 5: Staleness at T+45 Minutes (10:45 AM)
+## Step 5: Expired by T+45 Minutes (10:45 AM)
 
-After 45 minutes with no further updates, perceived urgency has gone stale:
+After 45 minutes with no further updates, perceived urgency has reached its baseline:
 
 ```
 elapsed = 2700s (45 minutes)
-effective_elapsed = 2640s
 
-urgency_decayed = 1 + (4 - 1) × 0.5^(2640 / 900)
-               = 1 + 3 × 0.5^2.933
-               = 1 + 3 × 0.131
-               = 1 + 0.393
-               = 1.393
+decayed = 1 + (4 - 1) × 0.5^(2700 / 900)
+        = 1 + 3 × 0.5^3
+        = 1 + 3 × 0.125
+        = 1.375
 
-stale_threshold_value = baseline + stale_threshold × (initial - baseline)
-                      = 1 + 0.35 × (4 - 1)
-                      = 1 + 1.05
-                      = 2.05
+effective_intensity = floor(1.375) = 1
 
-1.393 < 2.05 → lifecycle_state = STALE
+1 is the baseline → lifecycle_state = EXPIRED
 ```
 
 ```json
 {
   "perceived_urgency": {
     "category": "pressured",
-    "intensity": 1.393,
+    "intensity": 1,
     "source": "decayed",
-    "lifecycle_state": "STALE",
+    "lifecycle_state": "EXPIRED",
     "original_intensity": 4,
     "declared_at": "2026-02-28T10:00:00Z"
   }
 }
 ```
 
-Stale signals are still available but clients SHOULD treat them with reduced confidence.
+An expired signal is effectively cleared.
 
 ---
 
 ## Lifecycle State Diagram
 
 ```
- ┌─────────┐   fresh_window   ┌────────┐   decay starts   ┌──────────┐
+ ┌─────────┐   time passes    ┌────────┐   fresh window   ┌──────────┐
  │   SET   │ ───────────────> │ ACTIVE │ ───────────────> │ DECAYING │
- └─────────┘    elapsed       └────────┘                  └──────────┘
+ └─────────┘                  └────────┘       ends       └──────────┘
                                   ^                            │
                                   │     engagement reset       │
                                   └────────────────────────────┤
@@ -249,17 +245,17 @@ Stale signals are still available but clients SHOULD treat them with reduced con
 
 ## Decay Curve Comparison
 
-For an initial intensity of 4 (baseline=1), 12-minute half-life:
+For an initial intensity of 4 (baseline=1), 12-minute half-life. These are the curves before rounding; the effective intensity is the value rounded down, and it stays at 4 through the fresh window.
 
 | Minutes | Exponential | Linear (full_decay=60min) | Step (thresholds: 5m→3, 15m→2, 30m→1) |
 |---------|-------------|---------------------------|----------------------------------------|
 | 0       | 4.000       | 4.000                     | 4                                      |
-| 5       | 3.117       | 3.750                     | 3                                      |
-| 10      | 2.459       | 3.500                     | 3                                      |
-| 15      | 1.968       | 3.250                     | 2                                      |
-| 20      | 1.608       | 3.000                     | 2                                      |
-| 30      | 1.152       | 2.500                     | 1                                      |
-| 60      | 1.003       | 1.000                     | 1                                      |
+| 5       | 3.247       | 3.750                     | 3                                      |
+| 10      | 2.684       | 3.500                     | 3                                      |
+| 15      | 2.261       | 3.250                     | 2                                      |
+| 20      | 1.945       | 3.000                     | 2                                      |
+| 30      | 1.530       | 2.500                     | 1                                      |
+| 60      | 1.094       | 1.000                     | 1                                      |
 
 ---
 
@@ -271,3 +267,4 @@ For an initial intensity of 4 (baseline=1), 12-minute half-life:
 4. Engagement resets only apply to dimensions with `reset_on_engagement: true`
 5. Pinned signals (`pinned: true`) never decay regardless of elapsed time
 6. The decay formula is pure: given (initial, elapsed, config), the result is deterministic
+7. Until its fresh window ends, a signal cannot fall below its declared intensity, whichever curve is set

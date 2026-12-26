@@ -643,6 +643,8 @@ Lifecycle state is **derived, not stored** — computed from `(declared_at, decl
 
 ### 4.2 Decay Curves
 
+Until its fresh window ends, a signal cannot fall below its declared intensity, whichever curve is set. The curve counts `t` from `declared_at`, not from the end of the window ([VCP-X-Personal §3.2](./extensions/VCP-X-Personal/spec.md#32-decayconfig)).
+
 Three decay curves are supported:
 
 #### 4.2.1 Exponential (default)
@@ -686,7 +688,7 @@ Useful for signals that shift categorically rather than gradually (e.g., medicat
 | energy_level | 2 hours | no | Energy is slow-moving |
 | body_signals | 4 hours | no | Physical state changes slowly |
 
-All default to exponential curve, baseline 1, stale_threshold 0.3, fresh_window 60s.
+All default to the exponential curve and baseline 1. The stale threshold and the fresh window differ by dimension; [VCP-X-Personal §3.3](./extensions/VCP-X-Personal/spec.md#33-default-decay-configurations) lists them.
 
 ### 4.4 DecayPolicy Interface
 
